@@ -17,19 +17,19 @@
     align-items: center;
     justify-content: space-between;
     overflow: hidden;
-    padding: 24px 16px 20px;
+    padding: 20px 16px 20px;
   }
   .title {
     font-size: 16px;
     color: #e5e5e5;
     letter-spacing: 0.5px;
-    margin-top: 10px;
+    margin-top: 8px;
     z-index: 2;
   }
   canvas {
     width: 100%;
     max-width: 390px;
-    height: 390px;
+    height: 410px;
     display: block;
   }
   .terminal {
@@ -59,7 +59,7 @@
   .term-title { color: #8e8e93; font-size: 11px; }
   .term-body {
     padding: 10px 12px;
-    height: 115px;
+    height: 110px;
     overflow: hidden;
     position: relative;
     color: #a9b7c6;
@@ -90,7 +90,7 @@
       <div class="dot yellow"></div>
       <div class="dot green"></div>
     </div>
-    <div class="term-title">rose.py — main()</div>
+    <div class="term-title">rose.py — bloom()</div>
     <div style="width:36px"></div>
   </div>
   <div class="term-body">
@@ -107,178 +107,154 @@
   }
 
   const codeHTML = `
-<div><span class="kw">def</span> <span class="fn">rose_petal</span>(ring, i, u, v, bloom):</div>
-<div>&nbsp;&nbsp;count, r_max, height = RINGS[ring]</div>
-<div>&nbsp;&nbsp;spiral = <span class="num">2</span> * math.pi * i / count + ring * <span class="num">0.618</span></div>
-<div>&nbsp;&nbsp;curl = mix(<span class="num">0.12</span>, <span class="num">0.45</span> + ring * <span class="num">0.18</span>, ease(bloom))</div>
-<div>&nbsp;&nbsp;cup = math.sin(u * math.pi) * (<span class="num">1.0</span> - ring * <span class="num">0.12</span>)</div>
-<div>&nbsp;&nbsp;width = r_max * math.sin(math.pi * u) ** <span class="num">0.85</span></div>
-<div>&nbsp;&nbsp;<span class="kw">return</span> spiral_fold(spiral, u * r_max, v * width, cup)</div>
-<div><span class="kw">def</span> <span class="fn">crimson_shade</span>(normal, depth, light=(-<span class="num">0.4</span>, -<span class="num">0.7</span>, <span class="num">0.6</span>)):</div>
-<div>&nbsp;&nbsp;diffuse = max(<span class="num">0.0</span>, dot(normal, light))</div>
-<div>&nbsp;&nbsp;velvet = (<span class="num">1</span> - abs(normal.z)) ** <span class="num">2</span> * <span class="num">0.42</span></div>
-<div>&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.12</span> + <span class="num">0.75</span> * diffuse + velvet * depth</div>
-<div><span class="kw">def</span> <span class="fn">render</span>(screen, t):</div>
-<div>&nbsp;&nbsp;bloom = ease((t - <span class="num">0.6</span>) / <span class="num">4.2</span>)</div>
-<div>&nbsp;&nbsp;<span class="kw">for</span> ring, (k, _, _) <span class="kw">in</span> enumerate(RINGS):</div>
-<div>&nbsp;&nbsp;&nbsp;&nbsp;ch = WORD[(x + y + <span class="num">3</span>) % len(WORD)]</div>
-<div>&nbsp;&nbsp;&nbsp;&nbsp;screen.put(x, y, ch, crimson(shade(n)))</div>
+<div><span class="kw">def</span> <span class="fn">bloom_rose</span>(ctx, t):</div>
+<div>&nbsp;&nbsp;stem = grow_bezier((<span class="num">0</span>, <span class="num">180</span>), (<span class="num">0</span>, <span class="num">15</span>), ease(t))</div>
+<div>&nbsp;&nbsp;leaves = unfold_leaves(stem, t)</div>
+<div>&nbsp;&nbsp;<span class="kw">for</span> layer <span class="kw">in</span> range(<span class="num">6</span>):</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;petal = open_from_base(layer, bloom(t))</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;pulse = micro_breathe(t, phase=layer * <span class="num">0.4</span>)</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;draw_ascii(ctx, petal + pulse, <span class="str">"для тебя:"</span>)</div>
 <div><span class="kw">def</span> <span class="fn">main</span>():</div>
 <div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для тебя:"</span>)</div>
 <div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div>
-<div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.5</span> <span class="kw">else</span> dissolve(screen)</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;bloom_rose(screen, now())</div>
 `;
   document.getElementById('codeBlock').innerHTML = codeHTML + codeHTML;
 
   const canvas = document.getElementById('rose');
   const ctx = canvas.getContext('2d');
-  const size = 420;
-  canvas.width = size;
-  canvas.height = size;
+  const W = 400;
+  const H = 420;
+  canvas.width = W;
+  canvas.height = H;
 
   const word = "для тебя:";
-  const points = [];
+  const particles = [];
+  const STEM_TOP = { x: 200, y: 206 };
 
-  const rings = [
-    { count: 3, rMin: 6,  rMax: 34,  zBase: 48, height: 36, openAngle: 0.35 },
-    { count: 4, rMin: 16, rMax: 58,  zBase: 32, height: 34, openAngle: 0.52 },
-    { count: 5, rMin: 28, rMax: 86,  zBase: 14, height: 28, openAngle: 0.68 },
-    { count: 5, rMin: 42, rMax: 115, zBase: -4, height: 20, openAngle: 0.85 },
-    { count: 6, rMin: 56, rMax: 142, zBase: -20, height: 12, openAngle: 1.02 }
-  ];
+  function cubicBezier(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return {
+      x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+      y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
+    };
+  }
 
-  rings.forEach((ring, rIdx) => {
-    for (let p = 0; p < ring.count; p++) {
-      const baseAngle = (p / ring.count) * Math.PI * 2 + rIdx * 1.15;
-
-      for (let u = 0; u <= 1; u += 0.11) {
-        const halfWidth = Math.sin(Math.pow(u, 0.65) * Math.PI * 0.92) * (0.48 + rIdx * 0.03);
-
-        for (let v = -1; v <= 1; v += 0.28) {
-          const angle = baseAngle + v * halfWidth + u * 0.18;
-          const r = ring.rMin + u * (ring.rMax - ring.rMin);
-
-          const x = Math.cos(angle) * r;
-          const y = Math.sin(angle) * r;
-
-          const cup = Math.sin(u * Math.PI * 0.8) * ring.height;
-          const lipCurl = u > 0.65 ? -Math.pow((u - 0.65) * 3, 2) * (6 + rIdx * 3.5) : 0;
-          const sideLift = (1 - v * v) * 6;
-          const z = ring.zBase + cup + lipCurl + sideLift;
-
-          const isEdge = Math.abs(v) > 0.75 || u > 0.85;
-          const shade = isEdge
-            ? 0.95
-            : Math.max(0.15, (u * 0.65) + (rIdx * 0.08) - (1 - Math.abs(v)) * 0.12);
-
-          points.push({
-            ox: x, oy: y, oz: z,
-            vx: (Math.random() - 0.5) * 2.8,
-            vy: -Math.random() * 2.0 - 0.4,
-            shade: shade,
-            isEdge: isEdge,
-            charIdx: (p * 2 + Math.floor(u * 9) + Math.floor((v + 1) * 3)) % word.length,
-            ring: rIdx
-          });
-        }
-      }
+  function addCurve(fn, steps, type, weight, appearStart, appearEnd, layer = 0) {
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const pt = fn(t);
+      particles.push({
+        x: pt.x,
+        y: pt.y,
+        type,
+        weight,
+        appearAt: appearStart + t * (appearEnd - appearStart),
+        layer,
+        phase: i * 0.25 + layer * 0.7
+      });
     }
-  });
+  }
 
-  for (let s = 0; s < 5; s++) {
-    const sAngle = (s / 5) * Math.PI * 2 + 0.4;
-    for (let u = 0.2; u <= 1; u += 0.14) {
-      const w = (1 - u) * 0.22;
-      for (let v = -1; v <= 1; v += 0.5) {
-        const a = sAngle + v * w;
-        const r = 45 + u * 85;
-        points.push({
-          ox: Math.cos(a) * r,
-          oy: Math.sin(a) * r,
-          oz: -28 - u * 18,
-          vx: (Math.random() - 0.5) * 2.5,
-          vy: -Math.random() * 1.5 - 0.3,
-          shade: 0.45 + u * 0.4,
-          isLeaf: true,
-          charIdx: Math.floor(u * 8) % word.length,
-          ring: 4
-        });
-      }
-    }
+  // 1. Стебель плавно растёт снизу вверх (0.0 -> 1.6 сек)
+  addCurve(t => cubicBezier(
+    {x: 196, y: 392}, {x: 187, y: 330}, {x: 205, y: 265}, STEM_TOP, t
+  ), 36, 'stem', 1.0, 0.0, 1.6);
+
+  // Аккуратные шипы
+  addCurve(t => ({ x: 193 - t * 10, y: 335 - t * 5 }), 3, 'stem', 0.85, 0.55, 0.75);
+  addCurve(t => ({ x: 202 + t * 10, y: 282 - t * 5 }), 3, 'stem', 0.85, 0.95, 1.15);
+
+  // 2. Левый и правый листья изящно разворачиваются от стебля (0.8 -> 2.1 сек)
+  addCurve(t => cubicBezier({x: 194, y: 312}, {x: 150, y: 318}, {x: 112, y: 295}, {x: 96, y: 268}, t), 18, 'leaf', 1.0, 0.8, 1.9, 1);
+  addCurve(t => cubicBezier({x: 194, y: 312}, {x: 162, y: 274}, {x: 122, y: 262}, {x: 96, y: 268}, t), 18, 'leaf', 1.0, 0.8, 1.9, 1);
+  addCurve(t => cubicBezier({x: 194, y: 312}, {x: 158, y: 294}, {x: 126, y: 280}, {x: 102, y: 270}, t), 12, 'leaf', 0.65, 0.95, 1.95, 1);
+
+  addCurve(t => cubicBezier({x: 201, y: 272}, {x: 245, y: 278}, {x: 286, y: 255}, {x: 304, y: 226}, t), 18, 'leaf', 1.0, 1.1, 2.2, 2);
+  addCurve(t => cubicBezier({x: 201, y: 272}, {x: 234, y: 232}, {x: 276, y: 220}, {x: 304, y: 226}, t), 18, 'leaf', 1.0, 1.1, 2.2, 2);
+  addCurve(t => cubicBezier({x: 201, y: 272}, {x: 238, y: 253}, {x: 272, y: 238}, {x: 298, y: 228}, t), 12, 'leaf', 0.65, 1.25, 2.25, 2);
+
+  // 3. Чашелистики под основанием бутона (1.5 -> 2.4 сек)
+  addCurve(t => cubicBezier(STEM_TOP, {x: 165, y: 218}, {x: 138, y: 212}, {x: 124, y: 200}, t), 12, 'sepal', 0.9, 1.5, 2.3, 1);
+  addCurve(t => cubicBezier(STEM_TOP, {x: 235, y: 218}, {x: 262, y: 212}, {x: 276, y: 200}, t), 12, 'sepal', 0.9, 1.5, 2.3, 2);
+  addCurve(t => cubicBezier(STEM_TOP, {x: 185, y: 224}, {x: 175, y: 234}, {x: 168, y: 240}, t), 8, 'sepal', 0.8, 1.6, 2.35, 1);
+  addCurve(t => cubicBezier(STEM_TOP, {x: 215, y: 224}, {x: 225, y: 234}, {x: 232, y: 240}, t), 8, 'sepal', 0.8, 1.6, 2.35, 2);
+
+  // 4. Бутон розы изящно распускается от стебля вверх (1.7 -> 4.2 сек)
+  // Внешние широкие лепестки
+  addCurve(t => cubicBezier({x: 196, y: 206}, {x: 112, y: 198}, {x: 92, y: 112}, {x: 152, y: 78}, t), 30, 'petalBright', 1.1, 1.7, 3.3, 1);
+  addCurve(t => cubicBezier({x: 196, y: 200}, {x: 128, y: 188}, {x: 112, y: 120}, {x: 156, y: 88}, t), 22, 'petalDark', 0.85, 1.85, 3.35, 1);
+
+  addCurve(t => cubicBezier({x: 204, y: 206}, {x: 288, y: 198}, {x: 308, y: 112}, {x: 248, y: 78}, t), 30, 'petalBright', 1.1, 1.7, 3.3, 2);
+  addCurve(t => cubicBezier({x: 204, y: 200}, {x: 272, y: 188}, {x: 288, y: 120}, {x: 244, y: 88}, t), 22, 'petalDark', 0.85, 1.85, 3.35, 2);
+
+  // Передняя чаша бутона
+  addCurve(t => cubicBezier({x: 132, y: 158}, {x: 145, y: 215}, {x: 255, y: 215}, {x: 268, y: 158}, t), 28, 'petalBright', 1.1, 2.0, 3.5, 3);
+  addCurve(t => cubicBezier({x: 140, y: 152}, {x: 175, y: 176}, {x: 225, y: 176}, {x: 260, y: 152}, t), 24, 'petalBright', 1.0, 2.2, 3.6, 3);
+
+  // Средние лепестки
+  addCurve(t => cubicBezier({x: 145, y: 155}, {x: 128, y: 98}, {x: 168, y: 58}, {x: 215, y: 66}, t), 26, 'petalBright', 1.05, 2.3, 3.8, 4);
+  addCurve(t => cubicBezier({x: 255, y: 155}, {x: 272, y: 98}, {x: 232, y: 58}, {x: 185, y: 66}, t), 26, 'petalBright', 1.05, 2.3, 3.8, 4);
+  addCurve(t => cubicBezier({x: 155, y: 135}, {x: 180, y: 156}, {x: 220, y: 156}, {x: 245, y: 135}, t), 22, 'petalDark', 0.9, 2.45, 3.9, 4);
+
+  // Сердцевина-спираль бутона
+  addCurve(t => {
+    const a = t * Math.PI * 3.6;
+    const r = 6 + t * 34;
+    return {
+      x: 200 + Math.cos(a) * r * 1.15,
+      y: 106 + Math.sin(a) * r * 0.72
+    };
+  }, 54, 'petalBright', 1.15, 2.7, 4.3, 5);
+
+  addCurve(t => {
+    const a = t * Math.PI * 3.2 + 0.5;
+    const r = 4 + t * 28;
+    return {
+      x: 200 + Math.cos(a) * r * 1.1,
+      y: 112 + Math.sin(a) * r * 0.68
+    };
+  }, 38, 'petalDark', 0.85, 2.85, 4.4, 5);
+
+  function easeOutCubic(x) {
+    return 1 - Math.pow(1 - x, 3);
   }
 
   let startTime = performance.now();
+
   function animate(now) {
-    const elapsed = ((now - startTime) / 1000) % 14;
+    const t = (now - startTime) / 1000;
     ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, W, H);
 
-    let bloom = Math.min(1, elapsed / 3.8);
-    bloom = 1 - Math.pow(1 - bloom, 3);
+    // Плавное раскрытие бутона от основания стебля (начинается с 1.7 сек и длится 2.8 сек)
+    const rawBloom = Math.max(0, Math.min(1, (t - 1.7) / 2.8));
+    const bloom = easeOutCubic(rawBloom);
 
-    let dissolve = elapsed > 9.5 ? (elapsed - 9.5) / 4.5 : 0;
-    const rotZ = elapsed * 0.45;
-    const tiltX = 0.92 + Math.sin(elapsed * 0.5) * 0.08;
+    // Деликатные, живые микродвижения цветка (как будто дышит)
+    const microPulse = Math.sin(t * 1.35) * 0.016 * bloom;
+    const microNodY = Math.sin(t * 1.1) * 1.4 * bloom;
+    const microSwayX = Math.sin(t * 0.85) * 1.2;
 
-    ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
-    const projected = [];
-    for (let pt of points) {
-      const ringDelay = Math.max(0, Math.min(1, (bloom * 1.2) - (4 - pt.ring) * 0.06));
-      const spread = 0.3 + 0.7 * ringDelay;
+    particles.forEach((pt, idx) => {
+      // Плавное проявление каждого элемента
+      const alpha = Math.max(0, Math.min(1, (t - pt.appearAt) / 0.55));
+      if (alpha <= 0.01) return;
 
-      let x = pt.ox * spread;
-      let y = pt.oy * spread;
-      let z = pt.oz * (0.6 + 0.4 * ringDelay);
+      let x = pt.x;
+      let y = pt.y;
 
-      if (dissolve > 0) {
-        x += pt.vx * dissolve * 95;
-        y += pt.vy * dissolve * 95;
-      }
+      // Относительно основания стебля (392) делаем еле заметное живое движение вверх по стеблю
+      const heightFactor = Math.max(0, (392 - y) / 330);
+      x += microSwayX * heightFactor * heightFactor;
 
-      let x1 = x * Math.cos(rotZ) - y * Math.sin(rotZ);
-      let y1 = x * Math.sin(rotZ) + y * Math.cos(rotZ);
+      // Лепестки изящно раскрываются именно от точки крепления к стеблю (STEM_TOP)
+      if (pt.type.startsWith('petal') || pt.type === 'sepal') {
+        const openScaleX = (0.38 + 0.62 * bloom) + microPulse + Math.sin(t * 1.5 + pt.layer) * 0.006 * bloom;
+        const openScaleY = (0.52 + 0.48 * bloom) + microPulse * 0.7;
 
-      let y2 = y1 * Math.cos(tiltX) - z * Math.sin(tiltX);
-      let z2 = y1 * Math.sin(tiltX) + z * Math.cos(tiltX);
-
-      const scale = 340 / (340 - z2);
-      const px = size / 2 + x1 * scale;
-      const py = size / 2 + y2 * scale + 5;
-      const alpha = Math.max(0, (1 - dissolve * 1.15) * Math.min(1, elapsed * 1.5));
-
-      projected.push({
-        px, py, z: z2,
-        shade: pt.shade,
-        isEdge: pt.isEdge,
-        isLeaf: pt.isLeaf,
-        alpha,
-        ch: word[pt.charIdx]
-      });
-    }
-
-    projected.sort((a, b) => a.z - b.z);
-
-    for (let p of projected) {
-      if (p.alpha <= 0.02) continue;
-      if (p.isLeaf) {
-        const g = Math.floor(85 + 110 * p.shade);
-        ctx.fillStyle = `rgba(25, ${g}, 45, ${p.alpha})`;
-      } else if (p.isEdge) {
-        ctx.fillStyle = `rgba(255, 45, 70, ${p.alpha})`;
-      } else {
-        const r = Math.floor(85 + 155 * p.shade);
-        const g = Math.floor(5 + 18 * p.shade);
-        const b = Math.floor(15 + 28 * p.shade);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
-      }
-      ctx.fillText(p.ch, p.px, p.py);
-    }
-
-    requestAnimationFrame(animate);
-  }
-  requestAnimationFrame(animate);
-</script>
-</body>
-</html>
+        x = STEM_TOP.x + (x - STEM_TOP.x) * openScaleX;
+       
