@@ -7,113 +7,72 @@
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:18px 16px}
-.title{font-size:16px;color:#e5e5e5;letter-spacing:.5px;margin-top:6px;z-index:2}
-canvas{width:100%;max-width:390px;height:415px;display:block}
+body{background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:10px 12px 14px}
+canvas{width:100%;max-width:400px;height:475px;display:block}
 .terminal{width:100%;max-width:400px;background:#141416;border:1px solid #2a2a2e;border-radius:12px;overflow:hidden;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;z-index:2}
-.term-header{background:#1c1c1f;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #26262a}
-.dots{display:flex;gap:6px}.dot{width:10px;height:10px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
+.term-header{background:#1c1c1f;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #26262a}
+.dots{display:flex;gap:6px}.dot{width:9px;height:9px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
 .term-title{color:#8e8e93;font-size:11px}
-.term-body{padding:10px 12px;height:108px;overflow:hidden;color:#a9b7c6;line-height:1.45}
+.term-body{padding:8px 12px;height:96px;overflow:hidden;color:#a9b7c6;line-height:1.4}
 .code-scroll{animation:scrollCode 15s linear infinite}
 .kw{color:#cc7832}.fn{color:#ffc66d}.str{color:#6a8759}.num{color:#6897bb}
 @keyframes scrollCode{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
 </style>
 </head>
 <body>
-<div class="title">с новым годом! ✨</div>
 <canvas id="ny"></canvas>
 <div class="terminal">
-  <div class="term-header"><div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><div class="term-title">new_year.py — celebrate()</div><div style="width:36px"></div></div>
+  <div class="term-header"><div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><div class="term-title">new_year.py — for_moska()</div><div style="width:32px"></div></div>
   <div class="term-body"><div class="code-scroll" id="codeBlock"></div></div>
 </div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#000000');Telegram.WebApp.setBackgroundColor('#000000');}
-const c='<div><span class="kw">def</span> <span class="fn">render_scene</span>(ctx, t):</div><div>&nbsp;&nbsp;word = <span class="str">"с новым годом!"</span></div><div>&nbsp;&nbsp;tree = ascii_tree(tiers=<span class="num">5</span>, text=word)</div><div>&nbsp;&nbsp;gifts = ascii_gifts(count=<span class="num">3</span>, text=word)</div><div>&nbsp;&nbsp;star = ascii_star(top=(<span class="num">200</span>, <span class="num">52</span>), text=word)</div><div>&nbsp;&nbsp;sky.fireworks(smooth=<span class="num">0.98</span>, text=word)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"с новым годом!"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;render_scene(screen, ease(now()))</div>';
+const c='<div><span class="kw">def</span> <span class="fn">for_moska</span>(ctx, t):</div><div>&nbsp;&nbsp;banner = ascii_banner(<span class="str">"С НОВЫМ ГОДОМ МОЯ ЛЮБИМАЯ МОСЬКА❤️"</span>)</div><div>&nbsp;&nbsp;tree = ascii_tree(tiers=<span class="num">6</span>, garland=True, trunk_attached=True)</div><div>&nbsp;&nbsp;gifts = ascii_gifts(count=<span class="num">3</span>, crisp_edges=True)</div><div>&nbsp;&nbsp;snow_drift = layered_snow(density=<span class="num">2.0</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для моськи ❤️"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;for_moska(screen, ease(now()))</div>';
 document.getElementById('codeBlock').innerHTML=c+c;
 
-const cv=document.getElementById('ny'),ctx=cv.getContext('2d'),W=400,H=415;cv.width=W;cv.height=H;
-const WORD="с новым годом!";
-const pts=[];
+const cv=document.getElementById('ny'),ctx=cv.getContext('2d'),W=400,H=475;cv.width=W;cv.height=H;
+const WORD="с новым годом!",pts=[],bCols=['#ff2a6d','#ffd700','#00f5d4','#ff7b00','#d442ff'],fwCols=['#ff2a6d','#00f5d4','#ffd700','#ff7b00','#c77dff','#39ff14'];
 const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
 
-// 1. Звезда из букв на макушке
-for(let i=0;i<10;i++){
-  const a1=-Math.PI/2+(i*Math.PI)/5,a2=-Math.PI/2+((i+1)*Math.PI)/5;
-  const r1=i%2===0?22:9,r2=(i+1)%2===0?22:9;
-  for(let s=0;s<4;s++){
-    const f=s/4;
-    pts.push({x:200+(Math.cos(a1)*r1)*(1-f)+(Math.cos(a2)*r2)*f,y:50+(Math.sin(a1)*r1)*(1-f)+(Math.sin(a2)*r2)*f,t:'star',order:.88,ph:i+s});
-  }
-}
-pts.push({x:200,y:50,t:'star',order:.9,ph:0});
+const off=document.createElement('canvas');off.width=W;off.height=95;
+const octx=off.getContext('2d');octx.fillStyle='#fff';octx.textAlign='center';octx.textBaseline='middle';
+octx.font='900 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';octx.fillText('С НОВЫМ ГОДОМ',200,24);
+octx.font='900 18.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';octx.fillText('МОЯ ЛЮБИМАЯ МОСЬКА❤️',200,52);
+const imgD=octx.getImageData(0,0,W,95).data,bannerPts=[];
+for(let y=6;y<72;y+=4.2){for(let x=8;x<W-8;x+=4.2){if(imgD[(Math.floor(y)*W+Math.floor(x))*4+3]>110)bannerPts.push({x,y,h:x>332&&y>36,ph:x*.04+y*.08});}}
 
-// 2. Пять пушистых ярусов ёлки из букв
-for(let tier=0;tier<5;tier++){
-  const yS=74+tier*45,yE=yS+62,wT=8+tier*15,wB=42+tier*22,rows=11;
+for(let i=0;i<10;i++){const a1=-1.5708+i*.6283,a2=-1.5708+(i+1)*.6283,r1=i%2===0?20:8,r2=(i+1)%2===0?20:8;for(let s=0;s<4;s++){const f=s/4;pts.push({x:200+(Math.cos(a1)*r1)*(1-f)+(Math.cos(a2)*r2)*f,y:98+(Math.sin(a1)*r1)*(1-f)+(Math.sin(a2)*r2)*f,t:'star',o:.88,ph:i+s});}}
+pts.push({x:200,y:98,t:'star',o:.9,ph:0});
+
+for(let y=385;y<=432;y+=5.5){for(let x=189;x<=211;x+=5.2)pts.push({x,y,t:'trunk',o:.06,ph:x*.2+y*.1});}
+
+for(let tier=0;tier<6;tier++){
+  const yS=116+tier*42,yE=yS+58,wT=7+tier*13,wB=38+tier*19,rows=11;
   for(let r=0;r<rows;r++){
-    const f=r/(rows-1),y=yS+f*(yE-yS),hW=wT+f*(wB-wTop(tier)),cols=Math.max(2,Math.floor((hW*2)/6.4));
+    const f=r/(rows-1),y=yS+f*(yE-yS),hW=wT+f*(wB-wT),cols=Math.max(2,Math.floor((hW*2)/5.6));
     for(let j=0;j<=cols;j++){
-      const v=(j/cols)*2-1,sc=f>.72?Math.sin(v*Math.PI*3.5)*4.2*(f-.72)/.28:0;
-      const x=200+v*hW,yy=y+sc,edge=Math.abs(v)>.82||f>.86;
-      const isOrn=(tier*13+r*7+j*11)%17===0&&Math.abs(v)<.84;
-      const oCols=['#ff2a6d','#ffd700','#00f5d4','#ff7b00','#d442ff'];
-      pts.push({x,y:yy,t:isOrn?'orn':(edge?'edge':'tree'),col:oCols[(tier+r+j)%oCols.length],order:.12+((345-yy)/280)*.72,ph:r*.4+j*.5+tier});
+      const v=(j/cols)*2-1,sc=f>.68?Math.sin(v*Math.PI*4)*4.5*(f-.68)/.32:0,x=200+v*hW,yy=y+sc,edge=Math.abs(v)>.8||f>.85,isOrn=(tier*13+r*7+j*11)%16===0&&Math.abs(v)<.84;
+      pts.push({x,y:yy,t:isOrn?'orn':(edge?'edge':'tree'),col:bCols[(tier+r+j)%5],o:.12+((408-yy)/295)*.74,ph:r*.4+j*.5+tier});
     }
   }
 }
-function wTop(t){return 8+t*15;}
+for(let i=0;i<88;i++){const u=i/87,y=122+u*280,maxR=12+u*126,ang=u*Math.PI*9.5;if(Math.sin(ang)>-.2)pts.push({x:200+Math.cos(ang)*maxR,y:y+Math.sin(ang)*6,t:'garland',col:bCols[i%5],o:.15+(1-u)*.72,ph:i*.4});}
 
-// 3. Ствол из букв
-for(let y=342;y<=376;y+=6.8){
-  for(let x=191;x<=209;x+=6){
-    pts.push({x,y,t:'trunk',order:.08,ph:x+y});
-  }
+function addGift(gx,gy,gw,gh,bc,rc){
+  const cols=Math.round(gw/5.2),rows=Math.round(gh/5.6),mc=Math.floor(cols/2),mr=Math.floor(rows/2);
+  for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++){const rib=c===mc||c===mc-1||r===mr;pts.push({x:gx+c*(gw/cols),y:gy+r*(gh/rows),t:'gift',col:rib?rc:bc,g:rib,o:.05,ph:c*.3+r*.3});}
+  const cx=gx+gw/2-2.5,by=gy-5.5;[[-6,-2],[-3,0],[0,0],[3,0],[6,-2],[-4,2],[4,2]].forEach((d,i)=>pts.push({x:cx+d[0],y:by+d[1],t:'gift',col:rc,g:true,o:.07,ph:i}));
 }
+addGift(104,404,42,28,'#e63946','#ffd166');addGift(232,406,44,26,'#3a86ff','#ffbe0b');addGift(286,412,32,20,'#9b5de5','#00f5d4');
 
-// 4. Подарки из букв с бантиками из букв
-function addAsciiGift(gx,gy,gw,gh,boxCol,ribCol){
-  for(let y=gy;y<=gy+gh;y+=6.5){
-    for(let x=gx;x<=gx+gw;x+=5.8){
-      const isRib=Math.abs(x-(gx+gw/2))<3.2||Math.abs(y-(gy+gh/2))<3.2;
-      pts.push({x,y,t:'gift',col:isRib?ribCol:boxCol,glow:isRib,order:.05,ph:x*.1+y*.1});
-    }
-  }
-  // Бантик сверху из букв
-  const cx=gx+gw/2,by=gy-5;
-  [{x:cx-6,y:by-2},{x:cx-3,y:by},{x:cx,y:by},{x:cx+3,y:by},{x:cx+6,y:by-2},{x:cx-4,y:by+2},{x:cx+4,y:by+2}].forEach((b,idx)=>{
-    pts.push({x:b.x,y:b.y,t:'gift',col:ribCol,glow:true,order:.07,ph:idx});
-  });
-}
-addAsciiGift(122,350,36,26,'#e63946','#ffd166');
-addAsciiGift(232,352,40,24,'#3a86ff','#ffbe0b');
-addAsciiGift(280,358,28,18,'#9b5de5','#00f5d4');
+for(let l=0;l<4;l++){const by=436+l*8.5;for(let x=14+l*12;x<=386-l*12;x+=6.8)pts.push({x,y:by-(Math.sin((x/W)*Math.PI)*9+Math.sin(x*.045+l)*2.5),t:'ground',l,o:.02,ph:x*.05+l});}
 
-// 5. Мягкая линия снега снизу из полупрозрачных букв (вместо кривого овала)
-for(let x=45;x<=355;x+=8.5){
-  const curve=Math.sin(((x-45)/310)*Math.PI)*4;
-  pts.push({x,y:383-curve,t:'ground',order:.02,ph:x*.05});
-}
-
-// 6. Снежинки из букв
-const snow=Array.from({length:48},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:.35+Math.random()*.55,p:Math.random()*6.28,ch:WORD[i%WORD.length]}));
-
-// 7. Плавные салюты из букв
+const snow=Array.from({length:95},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:.4+Math.random()*.75,p:Math.random()*6.28,sz:6+Math.random()*2.5,ch:WORD[i%WORD.length]}));
 const bursts=[];
-const fwCols=['#ff2a6d','#00f5d4','#ffd700','#ff7b00','#c77dff','#39ff14'];
 function spawnBurst(){
-  const fx=55+Math.random()*290,fy=42+Math.random()*140;
-  const c1=fwCols[Math.floor(Math.random()*fwCols.length)];
-  const c2=fwCols[(fwCols.indexOf(c1)+2)%fwCols.length];
-  const arr=[];
-  for(let i=0;i<36;i++){
-    const a=(6.28318*i)/36,sp=1.15+Math.random()*.75;
-    arr.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:c1,ch:WORD[i%WORD.length],r:1});
-  }
-  for(let i=0;i<18;i++){
-    const a=(6.28318*i)/18+.17,sp=.55+Math.random()*.4;
-    arr.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:c2,ch:WORD[(i+3)%WORD.length],r:2});
-  }
+  const fx=48+Math.random()*304,fy=85+Math.random()*140,c1=fwCols[Math.floor(Math.random()*6)],c2=fwCols[(fwCols.indexOf(c1)+2)%6],arr=[];
+  for(let i=0;i<36;i++){const a=i*.1745,sp=1.15+Math.random()*.7;arr.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:c1,ch:WORD[i%WORD.length],r:1});}
+  for(let i=0;i<18;i++){const a=i*.349+.17,sp=.55+Math.random()*.35;arr.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:c2,ch:WORD[(i+3)%WORD.length],r:2});}
   bursts.push(arr);
 }
 spawnBurst();
@@ -121,76 +80,41 @@ spawnBurst();
 let t0=performance.now(),lastFw=0;
 function loop(now){
   const t=(now-t0)/1000;
-  // Мягкий шлейф для плавности салютов и снега
-  ctx.fillStyle='rgba(0,0,0,0.28)';ctx.fillRect(0,0,W,H);
-
-  if(t-lastFw>1.35&&bursts.length<4){spawnBurst();lastFw=t;}
-
+  ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(0,0,W,H);
+  if(t-lastFw>1.25&&bursts.length<4){spawnBurst();lastFw=t;}
   ctx.textAlign='center';ctx.textBaseline='middle';
 
-  // Плавные салюты из букв
   for(let b=bursts.length-1;b>=0;b--){
     const arr=bursts[b];let alive=false;
-    for(let p of arr){
-      p.x+=p.vx;p.y+=p.vy;p.vy+=.018;p.vx*=.982;p.vy*=.982;p.life-=.011;
-      if(p.life>0){
-        alive=true;
-        const al=Math.sin(Math.min(1,(1-p.life)*5)*Math.PI/2)*p.life;
-        ctx.globalAlpha=Math.max(0,al);
-        ctx.shadowColor=p.c;ctx.shadowBlur=p.r===1?7:4;ctx.fillStyle=p.c;
-        ctx.font=p.r===1?'bold 8px monospace':'bold 6.8px monospace';
-        ctx.fillText(p.ch,p.x,p.y);
-      }
-    }
+    for(let p of arr){p.x+=p.vx;p.y+=p.vy;p.vy+=.018;p.vx*=.982;p.vy*=.982;p.life-=.011;if(p.life>0){alive=true;ctx.globalAlpha=Math.max(0,Math.sin(Math.min(1,(1-p.life)*5)*1.5708)*p.life);ctx.shadowColor=p.c;ctx.shadowBlur=p.r===1?7:4;ctx.fillStyle=p.c;ctx.font=p.r===1?'bold 8px monospace':'bold 6.8px monospace';ctx.fillText(p.ch,p.x,p.y);}}
     if(!alive)bursts.splice(b,1);
   }
   ctx.globalAlpha=1;ctx.shadowBlur=0;
 
-  // Снег из мелких букв
-  for(let s of snow){
-    s.y+=s.s;s.x+=Math.sin(t*1.1+s.p)*.3;
-    if(s.y>H){s.y=-8;s.x=Math.random()*W;}
-    ctx.fillStyle='rgba(200,225,255,0.42)';
-    ctx.font='7px monospace';
-    ctx.fillText(s.ch,s.x,s.y);
+  for(let s of snow){s.y+=s.s;s.x+=Math.sin(t*1.1+s.p)*.38;if(s.y>H){s.y=-8;s.x=Math.random()*W;}ctx.fillStyle='rgba(215,235,255,0.52)';ctx.font=`${s.sz.toFixed(1)}px monospace`;ctx.fillText(s.ch,s.x,s.y);}
+
+  const bAl=ease(t/1.2);ctx.font='bold 5.2px monospace';
+  for(let i=0;i<bannerPts.length;i++){
+    const bp=bannerPts[i],w=.75+.25*Math.sin(t*2.6-bp.x*.03+bp.ph);ctx.globalAlpha=bAl;
+    if(bp.h){ctx.shadowColor='rgba(255,30,85,0.9)';ctx.shadowBlur=6;ctx.fillStyle=`rgb(255,${Math.floor(45*w)},${Math.floor(95*w)})`;}
+    else{ctx.shadowColor='rgba(255,140,190,0.6)';ctx.shadowBlur=4;ctx.fillStyle=`rgb(255,${Math.floor(195+55*w)},${Math.floor(215+40*w)})`;}
+    ctx.fillText(WORD[i%WORD.length],bp.x,bp.y);
   }
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
 
-  // Плавное проявление всей композиции снизу вверх за 3.2 секунды
-  const build=ease(t/3.2);
-
+  const build=ease(t/3.0);
   for(let i=0;i<pts.length;i++){
-    const pt=pts[i];
-    const local=Math.max(0,Math.min(1,(build*1.25-pt.order)*4));
-    if(local<=.01)continue;
-
-    const ch=WORD[i%WORD.length];
-    const sway=pt.t==='ground'||pt.t==='gift'?0:Math.sin(t*1.2+pt.y*.015)*((380-pt.y)/330)*1.1*build;
-    const x=pt.x+sway;
-    const y=pt.y+(1-local)*4;
-
-    ctx.globalAlpha=local;
-    if(pt.t==='star'){
-      const p=.8+.2*Math.sin(t*3.5+pt.ph);
-      ctx.shadowColor='#ffd700';ctx.shadowBlur=12*p;ctx.fillStyle='#ffe853';
-      ctx.font='bold 8.5px monospace';
-    }else if(pt.t==='orn'){
-      const p=.55+.45*Math.sin(t*4+pt.ph);
-      ctx.shadowColor=pt.col;ctx.shadowBlur=9*p;ctx.fillStyle=pt.col;
-      ctx.font='bold 8.5px monospace';
-    }else if(pt.t==='gift'){
-      ctx.shadowColor=pt.glow?pt.col:'transparent';ctx.shadowBlur=pt.glow?6:0;
-      ctx.fillStyle=pt.col;ctx.font='bold 7.2px monospace';
-    }else if(pt.t==='trunk'){
-      ctx.shadowBlur=0;ctx.fillStyle='#8b5a2b';ctx.font='bold 7.2px monospace';
-    }else if(pt.t==='ground'){
-      ctx.shadowBlur=0;ctx.fillStyle='rgba(160,200,235,0.45)';ctx.font='7px monospace';
-    }else{
-      ctx.shadowBlur=0;
-      const g=Math.floor((pt.t==='edge'?200:135)+25*Math.sin(t*1.8+pt.ph));
-      ctx.fillStyle=`rgb(${pt.t==='edge'?45:18},${g},${pt.t==='edge'?95:60})`;
-      ctx.font='bold 7.5px monospace';
-    }
-    ctx.fillText(ch,x,y);
+    const pt=pts[i],loc=Math.max(0,Math.min(1,(build*1.25-pt.o)*4));if(loc<=.01)continue;
+    const isT=pt.t==='tree'||pt.t==='edge'||pt.t==='orn'||pt.t==='garland'||pt.t==='star'||pt.t==='trunk';
+    const x=pt.x+(isT?Math.sin(t*1.2)*Math.max(0,(432-pt.y)/340)*1.3*build:0),y=pt.y+(1-loc)*3;
+    ctx.globalAlpha=loc;
+    if(pt.t==='star'){ctx.shadowColor='#ffd700';ctx.shadowBlur=12*(.8+.2*Math.sin(t*3.5+pt.ph));ctx.fillStyle='#ffe853';ctx.font='bold 8.5px monospace';}
+    else if(pt.t==='orn'||pt.t==='garland'){ctx.shadowColor=pt.col;ctx.shadowBlur=9*(.55+.45*Math.sin(t*4.5+pt.ph));ctx.fillStyle=pt.col;ctx.font=pt.t==='garland'?'bold 8.5px monospace':'bold 8px monospace';}
+    else if(pt.t==='gift'){ctx.shadowColor=pt.g?pt.col:'transparent';ctx.shadowBlur=pt.g?6:0;ctx.fillStyle=pt.col;ctx.font='bold 7.2px monospace';}
+    else if(pt.t==='trunk'){ctx.shadowBlur=0;ctx.fillStyle='#8b5a2b';ctx.font='bold 7.2px monospace';}
+    else if(pt.t==='ground'){ctx.shadowBlur=0;ctx.fillStyle=`rgba(205,232,255,${.75-pt.l*.14})`;ctx.font='bold 7.2px monospace';}
+    else{ctx.shadowBlur=0;ctx.fillStyle=`rgb(${pt.t==='edge'?45:18},${Math.floor((pt.t==='edge'?205:135)+25*Math.sin(t*1.8+pt.ph))},${pt.t==='edge'?95:60})`;ctx.font='bold 7.3px monospace';}
+    ctx.fillText(WORD[i%WORD.length],x,y);
   }
   ctx.globalAlpha=1;ctx.shadowBlur=0;
   requestAnimationFrame(loop);
