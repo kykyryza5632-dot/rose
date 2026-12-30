@@ -29,83 +29,55 @@ canvas{width:100%;max-width:390px;height:400px;display:block}
 </div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#000000');Telegram.WebApp.setBackgroundColor('#000000');}
-const c='<div><span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):</div><div>&nbsp;&nbsp;k, height, r_cup = LAYERS[layer]</div><div>&nbsp;&nbsp;phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.62</span></div><div>&nbsp;&nbsp;open_r = r_cup * mix(<span class="num">0.35</span>, <span class="num">1.0</span> + layer * <span class="num">0.22</span>, ease(bloom))</div><div>&nbsp;&nbsp;curl = max(<span class="num">0</span>, u - <span class="num">0.65</span>) ** <span class="num">2</span> * layer * <span class="num">18</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> goblet(phi, open_r, height * u, curl, v)</div><div><span class="kw">def</span> <span class="fn">shade</span>(normal, light=(-<span class="num">0.45</span>, -<span class="num">0.70</span>, <span class="num">0.55</span>)):</div><div>&nbsp;&nbsp;diffuse = max(<span class="num">0.0</span>, dot(normal, light))</div><div>&nbsp;&nbsp;rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.38</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.14</span> + <span class="num">0.78</span> * diffuse + rim</div><div><span class="kw">def</span> <span class="fn">render</span>(screen, t):</div><div>&nbsp;&nbsp;bloom = ease((t - <span class="num">0.5</span>) / <span class="num">4.3</span>)</div><div>&nbsp;&nbsp;zbuf = [[math.inf] * screen.cols <span class="kw">for</span> _ <span class="kw">in</span> range(screen.rows)]</div><div>&nbsp;&nbsp;ch = WORD[(x + y + <span class="num">3</span>) % len(WORD)]</div><div>&nbsp;&nbsp;screen.put(x, y, ch, crimson(shade(n)))</div><div>&nbsp;&nbsp;screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для тебя:"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.6</span> <span class="kw">else</span> dissolve(screen)</div>';
+const c='<div><span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):</div><div>&nbsp;&nbsp;k, length = LAYERS[layer]</div><div>&nbsp;&nbsp;phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.62</span></div><div>&nbsp;&nbsp;tilt = mix(<span class="num">0.12</span>, <span class="num">0.34</span> + layer * <span class="num">0.24</span>, ease(bloom))</div><div>&nbsp;&nbsp;width = length * math.sin(math.pi * u) ** <span class="num">0.85</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> rotate(phi, along(u * length, tilt), v * width)</div><div><span class="kw">def</span> <span class="fn">shade</span>(normal, light=(-<span class="num">0.45</span>, -<span class="num">0.70</span>, <span class="num">0.55</span>)):</div><div>&nbsp;&nbsp;diffuse = max(<span class="num">0.0</span>, dot(normal, light))</div><div>&nbsp;&nbsp;rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.38</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.14</span> + <span class="num">0.78</span> * diffuse + rim</div><div><span class="kw">def</span> <span class="fn">render</span>(screen, t):</div><div>&nbsp;&nbsp;bloom = ease((t - <span class="num">0.5</span>) / <span class="num">4.3</span>)</div><div>&nbsp;&nbsp;zbuf = [[math.inf] * screen.cols <span class="kw">for</span> _ <span class="kw">in</span> range(screen.rows)]</div><div>&nbsp;&nbsp;ch = WORD[(x + y + <span class="num">3</span>) % len(WORD)]</div><div>&nbsp;&nbsp;screen.put(x, y, ch, crimson(shade(n)))</div><div>&nbsp;&nbsp;screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для тебя:"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.6</span> <span class="kw">else</span> dissolve(screen)</div>';
 document.getElementById('codeBlock').innerHTML=c+c;
 const cv=document.getElementById('rose'),ctx=cv.getContext('2d'),W=400,H=400;cv.width=W;cv.height=H;
-const cW=5.2,cH=7.4,COLS=Math.floor(W/cW),ROWS=Math.floor(H/cH),WORD="для тебя:";
-// 4 яруса высокого бокаловидного бутона розы (от плотной сердцевины к широким внешним лепесткам)
-const LAYERS=[
-  {k:3, r:26, h:118, span:1.35},
-  {k:4, r:44, h:114, span:1.15},
-  {k:5, r:64, h:105, span:1.05},
-  {k:5, r:84, h:92,  span:0.98}
-];
+const cW=5.4,cH=7.6,COLS=Math.floor(W/cW),ROWS=Math.floor(H/cH),WORD="для тебя:";
+const LAYERS=[{k:5,len:54},{k:5,len:92},{k:5,len:134}];
 const sparks=Array.from({length:COLS*ROWS},()=>({vx:(Math.random()-.5)*45,vy:-15-Math.random()*45,ph:Math.random()*6.28}));
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const mix=(a,b,t)=>a+(b-a)*t;
 let t0=Date.now();
-const zbuf=new Float32Array(COLS*ROWS),sbuf=new Float32Array(COLS*ROWS),ebuf=new Float32Array(COLS*ROWS);
+const zbuf=new Float32Array(COLS*ROWS),sbuf=new Float32Array(COLS*ROWS),ebuf=new Float32Array(COLS*ROWS),cbuf=new Uint8Array(COLS*ROWS);
 setInterval(()=>{
   const t=((Date.now()-t0)/1000)%15;
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   let bloom=ease((t-.5)/4.3);
-  if(t>4.8&&t<10.6)bloom+=Math.sin((t-4.8)*1.4)*.02;
+  if(t>4.8&&t<10.6)bloom+=Math.sin((t-4.8)*1.4)*.025;
   const dis=t>10.6?(t-10.6)/4.4:0;
-  zbuf.fill(Infinity);sbuf.fill(0);ebuf.fill(0);
-  // Лёгкий ракурс сбоку-сверху (как на настоящий высокий бутон розы)
-  const yaw=t*.45,tilt=.46,cY=Math.cos(yaw),sY=Math.sin(yaw),cT=Math.cos(tilt),sT=Math.sin(tilt);
+  zbuf.fill(Infinity);sbuf.fill(0);ebuf.fill(0);cbuf.fill(0);
+  const yaw=t*.45,pitch=.52+Math.sin(t*.6)*.05,cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
   for(let l=0;l<LAYERS.length;l++){
-    const L=LAYERS[l];
-    for(let i=0;i<L.k;i++){
-      const phi0=(6.28318*i)/L.k+l*1.05;
-      for(let us=1;us<=28;us++){
-        const u=us/28;
-        // Профиль бокала розы: округлый снизу, стройный посередине и с отворотом края сверху
-        const goblet=Math.sin(Math.pow(u,.65)*Math.PI*.82);
-        const openScale=mix(.42,1+l*.14*bloom,bloom);
-        const lipCurl=u>.72?Math.pow((u-.72)/.28,2)*(8+l*14)*bloom:0;
-        const rad=L.r*goblet*openScale+lipCurl;
-        // Верхний край лепестка имеет мягкий волнистый контур
-        const topWave=Math.sin(u*Math.PI)*.5;
-        for(let vs=-16;vs<=16;vs++){
-          const v=vs/16;
-          // Скругление верхнего края лепестка (чтобы лепесток был полукруглым сверху, а не обрезанным)
-          const uCap=1-.24*v*v;
-          if(u>uCap)continue;
-          const ang=phi0+v*L.span*(.45+.55*goblet);
-          const px=Math.cos(ang)*rad;
-          const pz=Math.sin(ang)*rad;
-          // Высота лепестка вверх (от -55 внизу чаши до +65 наверху)
-          const py=-52+u*L.h*(.75+.25*bloom)-lipCurl*.45-v*v*6;
-          // Вращение вокруг вертикальной оси Y
-          const x1=px*cY-pz*sY;
-          const z1=px*sY+pz*cY;
-          // Наклон бутона чуть на зрителя, чтобы было видно и профиль сбоку, и спираль сверху
-          const y2=py*cT-z1*sT;
-          const z2=py*sT+z1*cT;
-          const depth=360-z2;if(depth<=10)continue;
-          const sc=360/depth;
-          const col=Math.floor((W*.5+x1*sc)/cW);
-          const row=Math.floor((H*.52-y2*sc)/cH);
+    const k=LAYERS[l].k,len=LAYERS[l].len;
+    for(let i=0;i<k;i++){
+      const phi=(6.28318*i)/k+l*.628,cPhi=Math.cos(phi),sPhi=Math.sin(phi);
+      for(let us=4;us<=26;us++){
+        const u=us/26,tilt=mix(.12,.34+l*.24,bloom),a=tilt+(.32+l*.08)*bloom*u*u;
+        const w=len*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.95)*.40,sA=Math.sin(a),cA=Math.cos(a);
+        for(let vs=-14;vs<=14;vs++){
+          const v=vs/14,cup=(1-v*v)*13*(1-l*.12),rA=u*len*sA+cup*cA,zA=u*len*cA-cup*sA-l*8,lat=v*w;
+          const px=rA*cPhi-lat*sPhi,py=rA*sPhi+lat*cPhi,pz=zA;
+          const x1=px*cY-py*sY,y1=px*sY+py*cY,y2=y1*cP-pz*sP,z2=y1*sP+pz*cP;
+          const depth=340-z2;if(depth<=10)continue;
+          const sc=340/depth,col=Math.floor((W*.5+x1*sc)/cW),row=Math.floor((H*.52+y2*sc)/cH);
           if(col>=0&&col<COLS&&row>=0&&row<ROWS){
             const idx=row*COLS+col;
             if(depth<zbuf[idx]){
               zbuf[idx]=depth;
-              // Освещение: свет сверху-слева + чёткая подсветка верхнего и боковых краёв каждого лепестка
-              const nx=Math.cos(ang)*cY-Math.sin(ang)*sY;
-              const nz=Math.cos(ang)*sY+Math.sin(ang)*cY;
-              const diff=Math.max(0,nx*-.45+.55*u+nz*.5);
-              const isEdge=(u>uCap-.08)||(Math.abs(v)>.84);
-              sbuf[idx]=Math.min(1.15,.16+.72*diff+(l*.06));
-              ebuf[idx]=isEdge?1:0;
+              const nx=sA*cPhi-v*.65*sPhi,ny=sA*sPhi+v*.65*cPhi,nz=cA,nl=Math.hypot(nx,ny,nz)||1;
+              const nx1=(nx*cY-ny*sY)/nl,ny2=((nx*sY+ny*cY)*cP-nz*sP)/nl,nz2=((nx*sY+ny*cY)*sP+nz*cP)/nl;
+              const sh=Math.min(1.15,.14+.78*Math.max(0,nx1*-.45+ny2*-.7+nz2*.55)+Math.pow(1-Math.abs(ny2),2)*.38);
+              sbuf[idx]=sh;
+              ebuf[idx]=Math.max(0,Math.max((u-.82)/.18,(Math.abs(v)-.78)/.22));
+              cbuf[idx]=(l===0&&u<.32)?1:0;
             }
           }
         }
       }
     }
   }
-  ctx.font='bold 7.3px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.shadowColor='rgba(255,20,55,0.85)';ctx.shadowBlur=7;
+  ctx.font='bold 7.5px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='rgba(255,25,65,0.85)';ctx.shadowBlur=7;
   const fade=Math.min(1,t/.8);
   for(let r=0;r<ROWS;r++){
     for(let c=0;c<COLS;c++){
@@ -114,15 +86,8 @@ setInterval(()=>{
       if(dis>0){const sp=sparks[idx],dt=Math.max(0,dis*1.4-(r/ROWS)*.35);px+=sp.vx*dt+Math.sin(t*3+sp.ph)*6*dt;py+=sp.vy*dt;al*=Math.max(0,1-dt*1.15);}
       if(al<=.02)continue;
       const sh=sbuf[idx],ed=ebuf[idx],ch=WORD[(c+r+3)%WORD.length];
-      if(ed===1){
-        // Ярко-алый подсвеченный край лепестка, отделяющий ярусы бутона друг от друга
-        ctx.fillStyle=`rgba(255,95,115,${al})`;
-      }else{
-        const R=Math.min(255,Math.floor(55+195*sh));
-        const G=Math.min(255,Math.floor(5+42*Math.pow(Math.max(0,sh-.3),1.8)));
-        const B=Math.min(255,Math.floor(14+55*Math.pow(Math.max(0,sh-.25),1.6)));
-        ctx.fillStyle=`rgba(${R},${G},${B},${al})`;
-      }
+      if(cbuf[idx]===1)ctx.fillStyle=`rgba(255,195,175,${al})`;
+      else{const R=Math.min(255,Math.floor(55+200*Math.min(1,sh+ed*.45))),G=Math.min(255,Math.floor(6+75*Math.pow(Math.max(0,sh-.32),1.7)+145*ed)),B=Math.min(255,Math.floor(16+85*Math.pow(Math.max(0,sh-.28),1.5)+95*ed));ctx.fillStyle=`rgba(${R},${G},${B},${al})`;}
       ctx.fillText(ch,px,py);
     }
   }
