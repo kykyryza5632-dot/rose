@@ -156,16 +156,13 @@
     }
   }
 
-  // 1. Стебель плавно растёт снизу вверх (0.0 -> 1.6 сек)
   addCurve(t => cubicBezier(
     {x: 196, y: 392}, {x: 187, y: 330}, {x: 205, y: 265}, STEM_TOP, t
   ), 36, 'stem', 1.0, 0.0, 1.6);
 
-  // Аккуратные шипы
   addCurve(t => ({ x: 193 - t * 10, y: 335 - t * 5 }), 3, 'stem', 0.85, 0.55, 0.75);
   addCurve(t => ({ x: 202 + t * 10, y: 282 - t * 5 }), 3, 'stem', 0.85, 0.95, 1.15);
 
-  // 2. Левый и правый листья изящно разворачиваются от стебля (0.8 -> 2.1 сек)
   addCurve(t => cubicBezier({x: 194, y: 312}, {x: 150, y: 318}, {x: 112, y: 295}, {x: 96, y: 268}, t), 18, 'leaf', 1.0, 0.8, 1.9, 1);
   addCurve(t => cubicBezier({x: 194, y: 312}, {x: 162, y: 274}, {x: 122, y: 262}, {x: 96, y: 268}, t), 18, 'leaf', 1.0, 0.8, 1.9, 1);
   addCurve(t => cubicBezier({x: 194, y: 312}, {x: 158, y: 294}, {x: 126, y: 280}, {x: 102, y: 270}, t), 12, 'leaf', 0.65, 0.95, 1.95, 1);
@@ -174,30 +171,24 @@
   addCurve(t => cubicBezier({x: 201, y: 272}, {x: 234, y: 232}, {x: 276, y: 220}, {x: 304, y: 226}, t), 18, 'leaf', 1.0, 1.1, 2.2, 2);
   addCurve(t => cubicBezier({x: 201, y: 272}, {x: 238, y: 253}, {x: 272, y: 238}, {x: 298, y: 228}, t), 12, 'leaf', 0.65, 1.25, 2.25, 2);
 
-  // 3. Чашелистики под основанием бутона (1.5 -> 2.4 сек)
   addCurve(t => cubicBezier(STEM_TOP, {x: 165, y: 218}, {x: 138, y: 212}, {x: 124, y: 200}, t), 12, 'sepal', 0.9, 1.5, 2.3, 1);
   addCurve(t => cubicBezier(STEM_TOP, {x: 235, y: 218}, {x: 262, y: 212}, {x: 276, y: 200}, t), 12, 'sepal', 0.9, 1.5, 2.3, 2);
   addCurve(t => cubicBezier(STEM_TOP, {x: 185, y: 224}, {x: 175, y: 234}, {x: 168, y: 240}, t), 8, 'sepal', 0.8, 1.6, 2.35, 1);
   addCurve(t => cubicBezier(STEM_TOP, {x: 215, y: 224}, {x: 225, y: 234}, {x: 232, y: 240}, t), 8, 'sepal', 0.8, 1.6, 2.35, 2);
 
-  // 4. Бутон розы изящно распускается от стебля вверх (1.7 -> 4.2 сек)
-  // Внешние широкие лепестки
   addCurve(t => cubicBezier({x: 196, y: 206}, {x: 112, y: 198}, {x: 92, y: 112}, {x: 152, y: 78}, t), 30, 'petalBright', 1.1, 1.7, 3.3, 1);
   addCurve(t => cubicBezier({x: 196, y: 200}, {x: 128, y: 188}, {x: 112, y: 120}, {x: 156, y: 88}, t), 22, 'petalDark', 0.85, 1.85, 3.35, 1);
 
   addCurve(t => cubicBezier({x: 204, y: 206}, {x: 288, y: 198}, {x: 308, y: 112}, {x: 248, y: 78}, t), 30, 'petalBright', 1.1, 1.7, 3.3, 2);
   addCurve(t => cubicBezier({x: 204, y: 200}, {x: 272, y: 188}, {x: 288, y: 120}, {x: 244, y: 88}, t), 22, 'petalDark', 0.85, 1.85, 3.35, 2);
 
-  // Передняя чаша бутона
   addCurve(t => cubicBezier({x: 132, y: 158}, {x: 145, y: 215}, {x: 255, y: 215}, {x: 268, y: 158}, t), 28, 'petalBright', 1.1, 2.0, 3.5, 3);
   addCurve(t => cubicBezier({x: 140, y: 152}, {x: 175, y: 176}, {x: 225, y: 176}, {x: 260, y: 152}, t), 24, 'petalBright', 1.0, 2.2, 3.6, 3);
 
-  // Средние лепестки
   addCurve(t => cubicBezier({x: 145, y: 155}, {x: 128, y: 98}, {x: 168, y: 58}, {x: 215, y: 66}, t), 26, 'petalBright', 1.05, 2.3, 3.8, 4);
   addCurve(t => cubicBezier({x: 255, y: 155}, {x: 272, y: 98}, {x: 232, y: 58}, {x: 185, y: 66}, t), 26, 'petalBright', 1.05, 2.3, 3.8, 4);
   addCurve(t => cubicBezier({x: 155, y: 135}, {x: 180, y: 156}, {x: 220, y: 156}, {x: 245, y: 135}, t), 22, 'petalDark', 0.9, 2.45, 3.9, 4);
 
-  // Сердцевина-спираль бутона
   addCurve(t => {
     const a = t * Math.PI * 3.6;
     const r = 6 + t * 34;
@@ -227,11 +218,9 @@
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
 
-    // Плавное раскрытие бутона от основания стебля (начинается с 1.7 сек и длится 2.8 сек)
     const rawBloom = Math.max(0, Math.min(1, (t - 1.7) / 2.8));
     const bloom = easeOutCubic(rawBloom);
 
-    // Деликатные, живые микродвижения цветка (как будто дышит)
     const microPulse = Math.sin(t * 1.35) * 0.016 * bloom;
     const microNodY = Math.sin(t * 1.1) * 1.4 * bloom;
     const microSwayX = Math.sin(t * 0.85) * 1.2;
@@ -240,21 +229,42 @@
     ctx.textBaseline = 'middle';
 
     particles.forEach((pt, idx) => {
-      // Плавное проявление каждого элемента
       const alpha = Math.max(0, Math.min(1, (t - pt.appearAt) / 0.55));
       if (alpha <= 0.01) return;
 
       let x = pt.x;
       let y = pt.y;
 
-      // Относительно основания стебля (392) делаем еле заметное живое движение вверх по стеблю
       const heightFactor = Math.max(0, (392 - y) / 330);
       x += microSwayX * heightFactor * heightFactor;
 
-      // Лепестки изящно раскрываются именно от точки крепления к стеблю (STEM_TOP)
       if (pt.type.startsWith('petal') || pt.type === 'sepal') {
         const openScaleX = (0.38 + 0.62 * bloom) + microPulse + Math.sin(t * 1.5 + pt.layer) * 0.006 * bloom;
         const openScaleY = (0.52 + 0.48 * bloom) + microPulse * 0.7;
 
         x = STEM_TOP.x + (x - STEM_TOP.x) * openScaleX;
-       
+        y = STEM_TOP.y + (y - STEM_TOP.y) * openScaleY + microNodY;
+      }
+
+      const shimmer = 0.88 + 0.12 * Math.sin(t * 2.1 + pt.phase);
+      const ch = word[idx % word.length];
+
+      ctx.font = `bold ${Math.round(9 * pt.weight)}px monospace`;
+
+      if (pt.type === 'stem') {
+        ctx.fillStyle = `rgba(38, ${Math.round(150 * shimmer)}, 68, ${alpha})`;
+      } else if (pt.type === 'leaf' || pt.type === 'sepal') {
+        ctx.fillStyle = `rgba(45, ${Math.round(185 * shimmer)}, 82, ${alpha})`;
+      } else if (pt.type === 'petalDark') {
+        ctx.fillStyle = `rgba(${Math.round(160 * shimmer)}, 12, 34, ${alpha})`;
+      } else {
+        ctx.fillStyle = `rgba(${Math.round(255 * shimmer)}, 26, 56, ${alpha})`;
+      }
+
+      ctx.fillText(ch, x, y);
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+ 
