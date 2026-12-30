@@ -3,95 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>для тебя:</title>
+<title>с новым годом:</title>
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:20px 16px}
-.title{font-size:16px;color:#e5e5e5;letter-spacing:.5px;margin-top:8px}
+.title{font-size:16px;color:#e5e5e5;letter-spacing:.5px;margin-top:8px;z-index:2}
 canvas{width:100%;max-width:390px;height:400px;display:block}
-.terminal{width:100%;max-width:400px;background:#141416;border:1px solid #2a2a2e;border-radius:12px;overflow:hidden;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px}
+.terminal{width:100%;max-width:400px;background:#141416;border:1px solid #2a2a2e;border-radius:12px;overflow:hidden;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;z-index:2}
 .term-header{background:#1c1c1f;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #26262a}
 .dots{display:flex;gap:6px}.dot{width:10px;height:10px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
 .term-title{color:#8e8e93;font-size:11px}
-.term-body{padding:10px 12px;height:115px;overflow:hidden;color:#a9b7c6;line-height:1.45}
-.code-scroll{animation:scrollCode 15s linear infinite}
+.term-body{padding:10px 12px;height:110px;overflow:hidden;color:#a9b7c6;line-height:1.45}
+.code-scroll{animation:scrollCode 14s linear infinite}
 .kw{color:#cc7832}.fn{color:#ffc66d}.str{color:#6a8759}.num{color:#6897bb}
 @keyframes scrollCode{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
 </style>
 </head>
 <body>
-<div class="title">для тебя:</div>
-<canvas id="rose"></canvas>
+<div class="title">с новым годом! ✨</div>
+<canvas id="ny"></canvas>
 <div class="terminal">
-  <div class="term-header"><div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><div class="term-title">bloom.py — main()</div><div style="width:36px"></div></div>
+  <div class="term-header"><div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><div class="term-title">new_year.py — celebrate()</div><div style="width:36px"></div></div>
   <div class="term-body"><div class="code-scroll" id="codeBlock"></div></div>
 </div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#000000');Telegram.WebApp.setBackgroundColor('#000000');}
-const c='<div><span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):</div><div>&nbsp;&nbsp;k, length = LAYERS[layer]</div><div>&nbsp;&nbsp;phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.62</span></div><div>&nbsp;&nbsp;tilt = mix(<span class="num">0.12</span>, <span class="num">0.34</span> + layer * <span class="num">0.24</span>, ease(bloom))</div><div>&nbsp;&nbsp;width = length * math.sin(math.pi * u) ** <span class="num">0.85</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> rotate(phi, along(u * length, tilt), v * width)</div><div><span class="kw">def</span> <span class="fn">shade</span>(normal, light=(-<span class="num">0.45</span>, -<span class="num">0.70</span>, <span class="num">0.55</span>)):</div><div>&nbsp;&nbsp;diffuse = max(<span class="num">0.0</span>, dot(normal, light))</div><div>&nbsp;&nbsp;rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.38</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.14</span> + <span class="num">0.78</span> * diffuse + rim</div><div><span class="kw">def</span> <span class="fn">render</span>(screen, t):</div><div>&nbsp;&nbsp;bloom = ease((t - <span class="num">0.5</span>) / <span class="num">4.3</span>)</div><div>&nbsp;&nbsp;zbuf = [[math.inf] * screen.cols <span class="kw">for</span> _ <span class="kw">in</span> range(screen.rows)]</div><div>&nbsp;&nbsp;ch = WORD[(x + y + <span class="num">3</span>) % len(WORD)]</div><div>&nbsp;&nbsp;screen.put(x, y, ch, crimson(shade(n)))</div><div>&nbsp;&nbsp;screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для тебя:"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.6</span> <span class="kw">else</span> dissolve(screen)</div>';
+const c='<div><span class="kw">def</span> <span class="fn">draw_tree</span>(ctx, t):</div><div>&nbsp;&nbsp;<span class="kw">for</span> tier <span class="kw">in</span> range(<span class="num">4</span>):</div><div>&nbsp;&nbsp;&nbsp;&nbsp;draw_branches(tier, word=<span class="str">"с новым годом:"</span>)</div><div>&nbsp;&nbsp;lights = twinkle_garland(t, colors=NEON)</div><div>&nbsp;&nbsp;star = glow_star(top=(<span class="num">200</span>, <span class="num">55</span>), pulse=sin(t))</div><div><span class="kw">def</span> <span class="fn">launch_fireworks</span>(sky, t):</div><div>&nbsp;&nbsp;<span class="kw">if</span> random() &lt; <span class="num">0.08</span>: sky.spawn_burst()</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"с новым годом!"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, now())</div>';
 document.getElementById('codeBlock').innerHTML=c+c;
-const cv=document.getElementById('rose'),ctx=cv.getContext('2d'),W=400,H=400;cv.width=W;cv.height=H;
-const cW=5.4,cH=7.6,COLS=Math.floor(W/cW),ROWS=Math.floor(H/cH),WORD="для тебя:";
-const LAYERS=[{k:5,len:54},{k:5,len:92},{k:5,len:134}];
-const sparks=Array.from({length:COLS*ROWS},()=>({vx:(Math.random()-.5)*45,vy:-15-Math.random()*45,ph:Math.random()*6.28}));
-const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-const mix=(a,b,t)=>a+(b-a)*t;
+const cv=document.getElementById('ny'),ctx=cv.getContext('2d'),W=400,H=400;cv.width=W;cv.height=H;
+const WORD="с новым годом:";
+const snow=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*1.8,s:.6+Math.random()*1.2,p:Math.random()*6.28}));
+const treePts=[];
+for(let row=0;row<38;row++){
+  const u=row/37,y=78+u*265;
+  const tierMod=(row%9)/9;
+  const halfW=10+u*118*(0.65+0.35*tierMod);
+  const cols=Math.max(1,Math.floor((halfW*2)/7.5));
+  for(let j=0;j<=cols;j++){
+    const v=cols===0?0:(j/cols)*2-1;
+    const x=200+v*halfW;
+    const isLight=(row*7+j*13)%11===0;
+    const colors=['#ff2a5f','#ffd700','#00e5ff','#ff6ec7','#7cff00'];
+    treePts.push({x,y,u,isLight,col:colors[(row+j)%colors.length],ph:row*.4+j*.7});
+  }
+}
+const fireworks=[];
+function spawnFW(){
+  const fx=55+Math.random()*290,fy=45+Math.random()*160;
+  const cols=['#ff2a6d','#05d9e8','#ffd700','#ff7700','#b829ff','#39ff14'];
+  const c=cols[Math.floor(Math.random()*cols.length)];
+  const parts=[];
+  for(let i=0;i<36;i++){
+    const a=(6.28318*i)/36+(Math.random()-.5)*.15,sp=1.4+Math.random()*2.4;
+    parts.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c,ch:WORD[i%WORD.length]});
+  }
+  fireworks.push(parts);
+}
+spawnFW();setTimeout(spawnFW,450);
 let t0=Date.now();
-const zbuf=new Float32Array(COLS*ROWS),sbuf=new Float32Array(COLS*ROWS),ebuf=new Float32Array(COLS*ROWS),cbuf=new Uint8Array(COLS*ROWS);
 setInterval(()=>{
-  const t=((Date.now()-t0)/1000)%15;
-  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  let bloom=ease((t-.5)/4.3);
-  if(t>4.8&&t<10.6)bloom+=Math.sin((t-4.8)*1.4)*.025;
-  const dis=t>10.6?(t-10.6)/4.4:0;
-  zbuf.fill(Infinity);sbuf.fill(0);ebuf.fill(0);cbuf.fill(0);
-  const yaw=t*.45,pitch=.52+Math.sin(t*.6)*.05,cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
-  for(let l=0;l<LAYERS.length;l++){
-    const k=LAYERS[l].k,len=LAYERS[l].len;
-    for(let i=0;i<k;i++){
-      const phi=(6.28318*i)/k+l*.628,cPhi=Math.cos(phi),sPhi=Math.sin(phi);
-      for(let us=4;us<=26;us++){
-        const u=us/26,tilt=mix(.12,.34+l*.24,bloom),a=tilt+(.32+l*.08)*bloom*u*u;
-        const w=len*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.95)*.40,sA=Math.sin(a),cA=Math.cos(a);
-        for(let vs=-14;vs<=14;vs++){
-          const v=vs/14,cup=(1-v*v)*13*(1-l*.12),rA=u*len*sA+cup*cA,zA=u*len*cA-cup*sA-l*8,lat=v*w;
-          const px=rA*cPhi-lat*sPhi,py=rA*sPhi+lat*cPhi,pz=zA;
-          const x1=px*cY-py*sY,y1=px*sY+py*cY,y2=y1*cP-pz*sP,z2=y1*sP+pz*cP;
-          const depth=340-z2;if(depth<=10)continue;
-          const sc=340/depth,col=Math.floor((W*.5+x1*sc)/cW),row=Math.floor((H*.52+y2*sc)/cH);
-          if(col>=0&&col<COLS&&row>=0&&row<ROWS){
-            const idx=row*COLS+col;
-            if(depth<zbuf[idx]){
-              zbuf[idx]=depth;
-              const nx=sA*cPhi-v*.65*sPhi,ny=sA*sPhi+v*.65*cPhi,nz=cA,nl=Math.hypot(nx,ny,nz)||1;
-              const nx1=(nx*cY-ny*sY)/nl,ny2=((nx*sY+ny*cY)*cP-nz*sP)/nl,nz2=((nx*sY+ny*cY)*sP+nz*cP)/nl;
-              const sh=Math.min(1.15,.14+.78*Math.max(0,nx1*-.45+ny2*-.7+nz2*.55)+Math.pow(1-Math.abs(ny2),2)*.38);
-              sbuf[idx]=sh;
-              ebuf[idx]=Math.max(0,Math.max((u-.82)/.18,(Math.abs(v)-.78)/.22));
-              cbuf[idx]=(l===0&&u<.32)?1:0;
-            }
-          }
-        }
+  const t=(Date.now()-t0)/1000;
+  ctx.fillStyle='rgba(0,0,0,0.32)';ctx.fillRect(0,0,W,H);
+  if(Math.random()<.055&&fireworks.length<4)spawnFW();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  // Салюты
+  for(let f=fireworks.length-1;f>=0;f--){
+    const parts=fireworks[f];let alive=false;
+    for(let p of parts){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.97;p.vy*=.97;p.life-=.018;
+      if(p.life>0){
+        alive=true;ctx.globalAlpha=Math.max(0,p.life);
+        ctx.shadowColor=p.c;ctx.shadowBlur=8;ctx.fillStyle=p.c;
+        ctx.font='bold 9px monospace';ctx.fillText(p.ch,p.x,p.y);
       }
     }
+    if(!alive)fireworks.splice(f,1);
   }
-  ctx.font='bold 7.5px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.shadowColor='rgba(255,25,65,0.85)';ctx.shadowBlur=7;
-  const fade=Math.min(1,t/.8);
-  for(let r=0;r<ROWS;r++){
-    for(let c=0;c<COLS;c++){
-      const idx=r*COLS+c;if(zbuf[idx]===Infinity)continue;
-      let px=(c+.5)*cW,py=(r+.5)*cH,al=fade;
-      if(dis>0){const sp=sparks[idx],dt=Math.max(0,dis*1.4-(r/ROWS)*.35);px+=sp.vx*dt+Math.sin(t*3+sp.ph)*6*dt;py+=sp.vy*dt;al*=Math.max(0,1-dt*1.15);}
-      if(al<=.02)continue;
-      const sh=sbuf[idx],ed=ebuf[idx],ch=WORD[(c+r+3)%WORD.length];
-      if(cbuf[idx]===1)ctx.fillStyle=`rgba(255,195,175,${al})`;
-      else{const R=Math.min(255,Math.floor(55+200*Math.min(1,sh+ed*.45))),G=Math.min(255,Math.floor(6+75*Math.pow(Math.max(0,sh-.32),1.7)+145*ed)),B=Math.min(255,Math.floor(16+85*Math.pow(Math.max(0,sh-.28),1.5)+95*ed));ctx.fillStyle=`rgba(${R},${G},${B},${al})`;}
-      ctx.fillText(ch,px,py);
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  // Снег
+  ctx.fillStyle='rgba(255,255,255,0.65)';
+  for(let s of snow){
+    s.y+=s.s;s.x+=Math.sin(t*1.5+s.p)*.4;
+    if(s.y>H){s.y=-5;s.x=Math.random()*W;}
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();
+  }
+  // Ствол
+  ctx.fillStyle='#5c3a21';ctx.fillRect(190,346,20,26);
+  // Ёлка из слов
+  const grow=Math.min(1,t/1.8);
+  for(let i=0;i<treePts.length;i++){
+    const pt=treePts[i];
+    if(pt.u>grow)continue;
+    const ch=WORD[i%WORD.length];
+    if(pt.isLight){
+      const blink=.5+.5*Math.sin(t*5+pt.ph);
+      ctx.shadowColor=pt.col;ctx.shadowBlur=10*blink;ctx.fillStyle=pt.col;
+      ctx.font='bold 10px monospace';ctx.fillText('✦',pt.x,pt.y);ctx.shadowBlur=0;
+    }else{
+      const g=Math.floor(135+85*(1-pt.u)+25*Math.sin(t*2+pt.ph));
+      ctx.fillStyle=`rgb(25,${g},75)`;
+      ctx.font='bold 8.5px monospace';ctx.fillText(ch,pt.x,pt.y);
     }
   }
-  ctx.shadowBlur=0;
+  // Звезда на макушке
+  const pulse=.85+.15*Math.sin(t*4);
+  ctx.shadowColor='#ffd700';ctx.shadowBlur=16*pulse;ctx.fillStyle='#ffe44d';
+  ctx.font='bold 24px sans-serif';ctx.fillText('★',200,60);ctx.shadowBlur=0;
 },30);
 </script>
 </body>
