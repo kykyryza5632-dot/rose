@@ -33,7 +33,7 @@ const c='<div><span class="kw">def</span> <span class="fn">petal</span>(layer, i
 document.getElementById('codeBlock').innerHTML=c+c;
 const cv=document.getElementById('rose'),ctx=cv.getContext('2d'),W=400,H=400;cv.width=W;cv.height=H;
 const cW=5.4,cH=7.6,COLS=Math.floor(W/cW),ROWS=Math.floor(H/cH),WORD="для тебя:";
-const LAYERS=[{k:5,len:54},{k:5,len:92},{k:5,len:134}];
+const LAYERS=[{k:5,len:62},{k:5,len:102},{k:5,len:144}];
 const sparks=Array.from({length:COLS*ROWS},()=>({vx:(Math.random()-.5)*45,vy:-15-Math.random()*45,ph:Math.random()*6.28}));
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -46,7 +46,7 @@ setInterval(()=>{
   if(t>4.8&&t<10.6)bloom+=Math.sin((t-4.8)*1.4)*.025;
   const dis=t>10.6?(t-10.6)/4.4:0;
   zbuf.fill(Infinity);sbuf.fill(0);ebuf.fill(0);cbuf.fill(0);
-  const yaw=t*.45,pitch=.52+Math.sin(t*.6)*.05,cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
+  const yaw=t*.45,pitch=1.12+Math.sin(t*.6)*.04,cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
   for(let l=0;l<LAYERS.length;l++){
     const k=LAYERS[l].k,len=LAYERS[l].len;
     for(let i=0;i<k;i++){
@@ -55,17 +55,17 @@ setInterval(()=>{
         const u=us/26,tilt=mix(.12,.34+l*.24,bloom),a=tilt+(.32+l*.08)*bloom*u*u;
         const w=len*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.95)*.40,sA=Math.sin(a),cA=Math.cos(a);
         for(let vs=-14;vs<=14;vs++){
-          const v=vs/14,cup=(1-v*v)*13*(1-l*.12),rA=u*len*sA+cup*cA,zA=u*len*cA-cup*sA-l*8,lat=v*w;
+          const v=vs/14,cup=(1-v*v)*14*(1-l*.12),rA=u*len*sA+cup*cA,zA=u*len*cA-cup*sA-l*8,lat=v*w;
           const px=rA*cPhi-lat*sPhi,py=rA*sPhi+lat*cPhi,pz=zA;
           const x1=px*cY-py*sY,y1=px*sY+py*cY,y2=y1*cP-pz*sP,z2=y1*sP+pz*cP;
-          const depth=340-z2;if(depth<=10)continue;
-          const sc=340/depth,col=Math.floor((W*.5+x1*sc)/cW),row=Math.floor((H*.52+y2*sc)/cH);
+          const depth=350-z2;if(depth<=10)continue;
+          const sc=350/depth,col=Math.floor((W*.5+x1*sc)/cW),row=Math.floor((H*.64+y2*sc)/cH);
           if(col>=0&&col<COLS&&row>=0&&row<ROWS){
             const idx=row*COLS+col;
             if(depth<zbuf[idx]){
               zbuf[idx]=depth;
               const nx=sA*cPhi-v*.65*sPhi,ny=sA*sPhi+v*.65*cPhi,nz=cA,nl=Math.hypot(nx,ny,nz)||1;
-              const nx1=(nx*cY-ny*sY)/nl,ny2=((nx*sY+ny*cY)*cP-nz*sP)/nl,nz2=((nx*sY+ny*cY)*sP+nz*cP)/nl;
+              const nx1=(nx*cY-ny*sY)/nl,ny2=((nx*sY+ny*cY)*cX_dummy(cP)-nz*sP)/nl,nz2=((nx*sY+ny*cY)*sP+nz*cP)/nl;
               const sh=Math.min(1.15,.14+.78*Math.max(0,nx1*-.45+ny2*-.7+nz2*.55)+Math.pow(1-Math.abs(ny2),2)*.38);
               sbuf[idx]=sh;
               ebuf[idx]=Math.max(0,Math.max((u-.82)/.18,(Math.abs(v)-.78)/.22));
@@ -93,6 +93,7 @@ setInterval(()=>{
   }
   ctx.shadowBlur=0;
 },30);
+function cX_dummy(v){return v;}
 </script>
 </body>
 </html>
