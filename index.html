@@ -27,21 +27,18 @@ canvas{width:100%;max-width:400px;height:475px;display:block}
 </div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#000000');Telegram.WebApp.setBackgroundColor('#000000');}
-const c='<div><span class="kw">def</span> <span class="fn">for_moska</span>(ctx, t):</div><div>&nbsp;&nbsp;title = glow_text(<span class="str">"С НОВЫМ ГОДОМ МОЯ ЛЮБИМАЯ МОСЬКА❤️"</span>)</div><div>&nbsp;&nbsp;tree = ascii_tree(tiers=<span class="num">6</span>, garland=True, trunk_attached=True)</div><div>&nbsp;&nbsp;gifts = ascii_gifts(left=<span class="num">2</span>, right=<span class="num">2</span>)</div><div>&nbsp;&nbsp;snow_ground = dense_snow(full_width=True)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для моськи ❤️"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;for_moska(screen, ease(now()))</div>';
+const c='<div><span class="kw">def</span> <span class="fn">for_moska</span>(ctx, t):</div><div>&nbsp;&nbsp;title = glow_text(<span class="str">"С НОВЫМ ГОДОМ МОЯ ЛЮБИМАЯ МОСЬКА❤️"</span>)</div><div>&nbsp;&nbsp;tree = ascii_tree(tiers=<span class="num">6</span>, garland=True, trunk_attached=True)</div><div>&nbsp;&nbsp;gifts = ascii_gifts(left=<span class="num">2</span>, right=<span class="num">2</span>)</div><div>&nbsp;&nbsp;snow_ground = level_snow(y=<span class="num">434</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для моськи ❤️"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;for_moska(screen, ease(now()))</div>';
 document.getElementById('codeBlock').innerHTML=c+c;
 
 const cv=document.getElementById('ny'),ctx=cv.getContext('2d'),W=400,H=475;cv.width=W;cv.height=H;
 const WORD="с новым годом!",pts=[],bCols=['#ff2a6d','#ffd700','#00f5d4','#ff7b00','#d442ff'],fwCols=['#ff2a6d','#00f5d4','#ffd700','#ff7b00','#c77dff','#39ff14'];
 const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
 
-// 1. Звезда на макушке
 for(let i=0;i<10;i++){const a1=-1.5708+i*.6283,a2=-1.5708+(i+1)*.6283,r1=i%2===0?20:8,r2=(i+1)%2===0?20:8;for(let s=0;s<4;s++){const f=s/4;pts.push({x:200+(Math.cos(a1)*r1)*(1-f)+(Math.cos(a2)*r2)*f,y:98+(Math.sin(a1)*r1)*(1-f)+(Math.sin(a2)*r2)*f,t:'star',o:.88,ph:i+s});}}
 pts.push({x:200,y:98,t:'star',o:.9,ph:0});
 
-// 2. Ствол плотно прикреплён к ёлке
-for(let y=385;y<=434;y+=5.5){for(let x=189;x<=211;x+=5.2)pts.push({x,y,t:'trunk',o:.06,ph:x*.2+y*.1});}
+for(let y=385;y<=432;y+=5.5){for(let x=189;x<=211;x+=5.2)pts.push({x,y,t:'trunk',o:.06,ph:x*.2+y*.1});}
 
-// 3. Шесть ярусов ёлки и спиральная гирлянда
 for(let tier=0;tier<6;tier++){
   const yS=116+tier*42,yE=yS+58,wT=7+tier*13,wB=38+tier*19,rows=11;
   for(let r=0;r<rows;r++){
@@ -54,7 +51,6 @@ for(let tier=0;tier<6;tier++){
 }
 for(let i=0;i<88;i++){const u=i/87,y=122+u*280,maxR=12+u*126,ang=u*Math.PI*9.5;if(Math.sin(ang)>-.2)pts.push({x:200+Math.cos(ang)*maxR,y:y+Math.sin(ang)*6,t:'garland',col:bCols[i%5],o:.15+(1-u)*.72,ph:i*.4});}
 
-// 4. Четыре чётких подарка (2 слева и 2 справа)
 function addGift(gx,gy,gw,gh,bc,rc){
   const cols=Math.round(gw/5.2),rows=Math.round(gh/5.6),mc=Math.floor(cols/2),mr=Math.floor(rows/2);
   for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++){const rib=c===mc||c===mc-1||r===mr;pts.push({x:gx+c*(gw/cols),y:gy+r*(gh/rows),t:'gift',col:rib?rc:bc,g:rib,o:.05,ph:c*.3+r*.3});}
@@ -65,19 +61,18 @@ addGift(108,404,42,28,'#e63946','#ffd166');
 addGift(232,406,44,26,'#3a86ff','#ffbe0b');
 addGift(288,412,32,20,'#9b5de5','#00f5d4');
 
-// 5. Густой, плотный снежный покров по всей ширине снизу (7 плотных слоёв)
+// Ровный снежный покров строго под подарками и стволом (от y=436 до нижнего края экрана)
+const SNOW_TOP=436;
 for(let l=0;l<7;l++){
-  const by=434+l*5.6;
+  const by=SNOW_TOP+l*5.6;
   for(let x=4;x<=396;x+=5.2){
-    const wave=Math.sin((x/W)*Math.PI)*7+Math.sin(x*.04+l*.8)*2.5;
-    pts.push({x,y:by-wave,t:'ground',l,o:.02,ph:x*.05+l});
+    pts.push({x,y:by,t:'ground',l,o:.02,ph:x*.05+l});
   }
 }
 
-// 6. Побольше падающего снега
-const snow=Array.from({length:110},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:.4+Math.random()*.75,p:Math.random()*6.28,sz:6+Math.random()*2.5,ch:WORD[i%WORD.length]}));
+// Снежинки падают сверху и мягко оседают ровно на линию сугроба (не проваливаясь за него)
+const snow=Array.from({length:115},(_,i)=>({x:Math.random()*W,y:Math.random()*(SNOW_TOP-10),s:.4+Math.random()*.75,p:Math.random()*6.28,sz:6+Math.random()*2.5,ch:WORD[i%WORD.length]}));
 
-// 7. Салюты с расширенным радиусом взрыва от края до края (x: 25..375), на прежней высоте
 const bursts=[];
 function spawnBurst(){
   const side=Math.random()<.5?1:-1;
@@ -97,7 +92,6 @@ function loop(now){
   if(t-lastFw>1.15&&bursts.length<5){spawnBurst();lastFw=t;}
   ctx.textAlign='center';ctx.textBaseline='middle';
 
-  // Салюты
   for(let b=bursts.length-1;b>=0;b--){
     const arr=bursts[b];let alive=false;
     for(let p of arr){p.x+=p.vx;p.y+=p.vy;p.vy+=.018;p.vx*=.982;p.vy*=.982;p.life-=.011;if(p.life>0){alive=true;ctx.globalAlpha=Math.max(0,Math.sin(Math.min(1,(1-p.life)*5)*1.5708)*p.life);ctx.shadowColor=p.c;ctx.shadowBlur=p.r===1?7:4;ctx.fillStyle=p.c;ctx.font=p.r===1?'bold 8px monospace':'bold 6.8px monospace';ctx.fillText(p.ch,p.x,p.y);}}
@@ -105,10 +99,15 @@ function loop(now){
   }
   ctx.globalAlpha=1;ctx.shadowBlur=0;
 
-  // Падающий снег
-  for(let s of snow){s.y+=s.s;s.x+=Math.sin(t*1.1+s.p)*.38;if(s.y>H){s.y=-8;s.x=Math.random()*W;}ctx.fillStyle='rgba(215,235,255,0.55)';ctx.font=`${s.sz.toFixed(1)}px monospace`;ctx.fillText(s.ch,s.x,s.y);}
+  for(let s of snow){
+    s.y+=s.s;s.x+=Math.sin(t*1.1+s.p)*.38;
+    if(s.y>=SNOW_TOP-2){s.y=-8;s.x=Math.random()*W;}
+    const fadeNearGround=s.y>SNOW_TOP-18?Math.max(0,(SNOW_TOP-2-s.y)/16):1;
+    ctx.fillStyle=`rgba(215,235,255,${(0.55*fadeNearGround).toFixed(2)})`;
+    ctx.font=`${s.sz.toFixed(1)}px monospace`;
+    ctx.fillText(s.ch,s.x,s.y);
+  }
 
-  // Чёткая, красивая надпись сверху обычными крупными буквами
   const bAl=ease(t/1.1),pulse=.85+.15*Math.sin(t*2.4);
   ctx.globalAlpha=bAl;
   ctx.shadowColor='rgba(255,110,175,0.85)';ctx.shadowBlur=12*pulse;
@@ -119,7 +118,6 @@ function loop(now){
   ctx.fillText('МОЯ ЛЮБИМАЯ МОСЬКА❤️',200,51);
   ctx.globalAlpha=1;ctx.shadowBlur=0;
 
-  // Ёлка, ствол, подарки и густой сугроб из букв
   const build=ease(t/3.0);
   for(let i=0;i<pts.length;i++){
     const pt=pts[i],loc=Math.max(0,Math.min(1,(build*1.25-pt.o)*4));if(loc<=.01)continue;
