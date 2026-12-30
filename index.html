@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>для тебя:</title>
+<script src="https://telegram.org"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 24px 16px 20px;
+  }
+  .title {
+    font-size: 16px;
+    color: #e5e5e5;
+    letter-spacing: 0.5px;
+    margin-top: 10px;
+    z-index: 2;
+  }
+  canvas {
+    width: 100%;
+    max-width: 380px;
+    height: 380px;
+    display: block;
+  }
+  .terminal {
+    width: 100%;
+    max-width: 400px;
+    background: #141416;
+    border: 1px solid #2a2a2e;
+    border-radius: 12px;
+    overflow: hidden;
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 11px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  }
+  .term-header {
+    background: #1c1c1f;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #26262a;
+  }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .red { background: #ff5f56; }
+  .yellow { background: #ffbd2e; }
+  .green { background: #27c93f; }
+  .term-title { color: #8e8e93; font-size: 11px; }
+  .term-body {
+    padding: 10px 12px;
+    height: 115px;
+    overflow: hidden;
+    position: relative;
+    color: #a9b7c6;
+    line-height: 1.45;
+  }
+  .code-scroll {
+    animation: scrollCode 14s linear infinite;
+  }
+  .kw { color: #cc7832; }
+  .fn { color: #ffc66d; }
+  .str { color: #6a8759; }
+  .num { color: #6897bb; }
+  @keyframes scrollCode {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<div class="title">для тебя:</div>
+<canvas id="rose"></canvas>
+
+<div class="terminal">
+  <div class="term-header">
+    <div class="dots">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+    </div>
+    <div class="term-title">rose.py — main()</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="term-body">
+    <div class="code-scroll" id="codeBlock"></div>
+  </div>
+</div>
+
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+    Telegram.WebApp.setHeaderColor('#000000');
+    Telegram.WebApp.setBackgroundColor('#000000');
+  }
+
+  const codeHTML = `
+<div><span class="kw">def</span> <span class="fn">rose_petal</span>(ring, i, u, v, bloom):</div>
+<div>&nbsp;&nbsp;count, r_max, height = RINGS[ring]</div>
+<div>&nbsp;&nbsp;spiral = <span class="num">2</span> * math.pi * i / count + ring * <span class="num">0.618</span></div>
+<div>&nbsp;&nbsp;curl = mix(<span class="num">0.12</span>, <span class="num">0.45</span> + ring * <span class="num">0.18</span>, ease(bloom))</div>
+<div>&nbsp;&nbsp;cup = math.sin(u * math.pi) * (<span class="num">1.0</span> - ring * <span class="num">0.12</span>)</div>
+<div>&nbsp;&nbsp;width = r_max * math.sin(math.pi * u) ** <span class="num">0.85</span></div>
+<div>&nbsp;&nbsp;<span class="kw">return</span> spiral_fold(spiral, u * r_max, v * width, cup)</div>
+<div><span class="kw">def</span> <span class="fn">crimson_shade</span>(normal, depth, light=(-<span class="num">0.4</span>, -<span class="num">0.7</span>, <span class="num">0.6</span>)):</div>
+<div>&nbsp;&nbsp;diffuse = max(<span class="num">0.0</span>, dot(normal, light))</div>
+<div>&nbsp;&nbsp;velvet = (<span class="num">1</span> - abs(normal.z)) ** <span class="num">2</span> * <span class="num">0.42</span></div>
+<div>&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.12</span> + <span class="num">0.75</span> * diffuse + velvet * depth</div>
+<div><span class="kw">def</span> <span class="fn">render</span>(screen, t):</div>
+<div>&nbsp;&nbsp;bloom = ease((t - <span class="num">0.6</span>) / <span class="num">4.2</span>)</div>
+<div>&nbsp;&nbsp;<span class="kw">for</span> ring, (k, _, _) <span class="kw">in</span> enumerate(RINGS):</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;ch = WORD[(x + y + <span class="num">3</span>) % len(WORD)]</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;screen.put(x, y, ch, crimson(shade(n)))</div>
+<div><span class="kw">def</span> <span class="fn">main</span>():</div>
+<div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для тебя:"</span>)</div>
+<div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.5</span> <span class="kw">else</span> dissolve(screen)</div>
+`;
+  document.getElementById('codeBlock').innerHTML = codeHTML + codeHTML;
+
+  const canvas = document.getElementById('rose');
+  const ctx = canvas.getContext('2d');
+  const size = 400;
+  canvas.width = size;
+  canvas.height = size;
+
+  const word = "для тебя:";
+  const points = [];
+
+  const rings = [
+    { count: 3, radius: 26, zBase: 42, cupHeight: 28, spread: 0.35 },
+    { count: 5, radius: 48, zBase: 30, cupHeight: 32, spread: 0.48 },
+    { count: 7, radius: 74, zBase: 16, cupHeight: 30, spread: 0.62 },
+    { count: 9, radius: 102, zBase: 2, cupHeight: 24, spread: 0.78 },
+    { count: 11, radius: 128, zBase: -12, cupHeight: 16, spread: 0.92 },
+    { count: 13, radius: 148, zBase: -24, cupHeight: 8, spread: 1.05 }
+  ];
+
+  rings.forEach((ring, rIdx) => {
+    for (let p = 0; p < ring.count; p++) {
+      const baseAngle = (p / ring.count) * Math.PI * 2 + rIdx * 2.39996;
+      for (let u = 0.12; u <= 1; u += 0.08) {
+        const petalShape = Math.sin(Math.pow(u, 0.75) * Math.PI) * (0.45 + rIdx * 0.04);
+        for (let v = -1; v <= 1; v += 0.22) {
+          const twist = v * petalShape + (u * 0.25 * (rIdx < 3 ? 1 : -0.3));
+          const angle = baseAngle + twist;
+
+          const cupCurve = Math.sin(u * Math.PI * 0.85);
+          const r = u * ring.radius * (0.65 + 0.35 * cupCurve);
+
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+
+          const edgeBend = u > 0.75 ? -Math.pow((u - 0.75) * 4, 2) * (rIdx * 2.8) : 0;
+          const z = ring.zBase + cupCurve * ring.cupHeight + edgeBend - Math.abs(v) * 4;
+
+          const depthFactor = (rIdx / (rings.length - 1)) * 0.45 + u * 0.55;
+          const edgeHighlight = Math.abs(v) > 0.7 || u > 0.85 ? 0.22 : 0;
+          const shade = Math.min(1, 0.25 + depthFactor * 0.65 + edgeHighlight);
+
+          points.push({
+            ox: x, oy: y, oz: z,
+            vx: (Math.random() - 0.5) * 2.8,
+            vy: -Math.random() * 2.0 - 0.4,
+            shade: shade,
+            charIdx: (p * 3 + Math.floor(u * 12) + Math.floor((v + 1) * 4)) % word.length,
+            ring: rIdx
+          });
+        }
+      }
+    }
+  });
+
+  let startTime = performance.now();
+  function animate(now) {
+    const elapsed = ((now - startTime) / 1000) % 14;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, size, size);
+
+    let bloom = Math.min(1, elapsed / 4.0);
+    bloom = 1 - Math.pow(1 - bloom, 3);
+
+    let dissolve = elapsed > 9.5 ? (elapsed - 9.5) / 4.5 : 0;
+    const rotZ = elapsed * 0.42;
+    const tiltX = 0.68 + Math.sin(elapsed * 0.5) * 0.08;
+
+    ctx.font = 'bold 8px monospace';
+    ctx.textAlign = 'center';
+
+    const projected = [];
+    for (let pt of points) {
+      const ringDelay = Math.max(0, Math.min(1, (bloom * 1.25) - (5 - pt.ring) * 0.05));
+      const spreadScale = 0.25 + 0.75 * ringDelay;
+
+      let x = pt.ox * spreadScale;
+      let y = pt.oy * spreadScale;
+      let z = pt.oz * (0.5 + 0.5 * ringDelay);
+
+      if (dissolve > 0) {
+        x += pt.vx * dissolve * 95;
+        y += pt.vy * dissolve * 95;
+      }
+
+      let x1 = x * Math.cos(rotZ) - y * Math.sin(rotZ);
+      let y1 = x * Math.sin(rotZ) + y * Math.cos(rotZ);
+
+      let y2 = y1 * Math.cos(tiltX) - z * Math.sin(tiltX);
+      let z2 = y1 * Math.sin(tiltX) + z * Math.cos(tiltX);
+
+      const scale = 330 / (330 - z2);
+      const px = size / 2 + x1 * scale;
+      const py = size / 2 + y2 * scale + 10;
+      const alpha = Math.max(0, (1 - dissolve * 1.15) * Math.min(1, elapsed * 1.5));
+
+      projected.push({ px, py, z: z2, shade: pt.shade, alpha, ch: word[pt.charIdx] });
+    }
+
+    projected.sort((a, b) => a.z - b.z);
+
+    for (let p of projected) {
+      if (p.alpha <= 0.02) continue;
+      const r = Math.floor(110 + 145 * p.shade);
+      const g = Math.floor(8 + 26 * Math.pow(p.shade, 2.2));
+      const b = Math.floor(18 + 32 * Math.pow(p.shade, 2));
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+      ctx.fillText(p.ch, p.px, p.py);
+    }
+
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+</script>
+</body>
+</html>
