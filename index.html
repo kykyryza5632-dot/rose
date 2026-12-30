@@ -22,71 +22,71 @@ canvas{width:100%;max-width:390px;height:400px;display:block}
 </head>
 <body>
 <div class="title">для тебя:</div>
-<canvas id="rose"></canvas>
+<canvas id="flower"></canvas>
 <div class="terminal">
   <div class="term-header"><div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><div class="term-title">bloom.py — main()</div><div style="width:36px"></div></div>
   <div class="term-body"><div class="code-scroll" id="codeBlock"></div></div>
 </div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#000000');Telegram.WebApp.setBackgroundColor('#000000');}
-const c='<div><span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):</div><div>&nbsp;&nbsp;k, length = LAYERS[layer]</div><div>&nbsp;&nbsp;phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.65</span></div><div>&nbsp;&nbsp;tilt = mix(<span class="num">0.14</span>, <span class="num">0.34</span> + layer * <span class="num">0.22</span>, ease(bloom))</div><div>&nbsp;&nbsp;width = length * math.sin(math.pi * u) ** <span class="num">0.72</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> rotate(phi, along(u * length, tilt), v * width)</div><div><span class="kw">def</span> <span class="fn">shade</span>(normal, light=(-<span class="num">0.45</span>, -<span class="num">0.70</span>, <span class="num">0.55</span>)):</div><div>&nbsp;&nbsp;diffuse = max(<span class="num">0.0</span>, dot(normal, light))</div><div>&nbsp;&nbsp;rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.38</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.14</span> + <span class="num">0.78</span> * diffuse + rim</div><div><span class="kw">def</span> <span class="fn">render</span>(screen, t):</div><div>&nbsp;&nbsp;bloom = ease((t - <span class="num">0.5</span>) / <span class="num">4.3</span>)</div><div>&nbsp;&nbsp;zbuf = [[math.inf] * screen.cols <span class="kw">for</span> _ <span class="kw">in</span> range(screen.rows)]</div><div>&nbsp;&nbsp;ch = WORD[(x + y + <span class="num">3</span>) % len(WORD)]</div><div>&nbsp;&nbsp;screen.put(x, y, ch, crimson(shade(n)))</div><div>&nbsp;&nbsp;screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для тебя:"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.6</span> <span class="kw">else</span> dissolve(screen)</div>';
+const c='<div><span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):</div><div>&nbsp;&nbsp;k, length = LAYERS[layer]</div><div>&nbsp;&nbsp;phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.07</span></div><div>&nbsp;&nbsp;tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))</div><div>&nbsp;&nbsp;a = tilt + curl(layer, bloom) * u * u</div><div>&nbsp;&nbsp;width = length * math.sin(math.pi * u) ** <span class="num">0.75</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> rotate(phi, along(u * length, a), v * width)</div><div><span class="kw">def</span> <span class="fn">shade</span>(normal, light=(-<span class="num">0.45</span>, -<span class="num">0.70</span>, <span class="num">0.55</span>)):</div><div>&nbsp;&nbsp;diffuse = max(<span class="num">0.0</span>, dot(normal, light))</div><div>&nbsp;&nbsp;rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.35</span></div><div>&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.10</span> + <span class="num">0.78</span> * diffuse + rim</div><div><span class="kw">def</span> <span class="fn">render</span>(screen, t):</div><div>&nbsp;&nbsp;bloom = ease((t - <span class="num">0.7</span>) / <span class="num">4.3</span>)</div><div>&nbsp;&nbsp;zbuf = [[math.inf] * screen.cols <span class="kw">for</span> _ <span class="kw">in</span> range(screen.rows)]</div><div>&nbsp;&nbsp;ch = WORD[(x + y + <span class="num">3</span>) % len(WORD)]</div><div>&nbsp;&nbsp;screen.put(x, y, ch, pink(shade(n)))</div><div>&nbsp;&nbsp;screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для тебя:"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.6</span> <span class="kw">else</span> dissolve(screen)</div>';
 document.getElementById('codeBlock').innerHTML=c+c;
-const cv=document.getElementById('rose'),ctx=cv.getContext('2d'),W=400,H=400;cv.width=W;cv.height=H;
-const cW=5.4,cH=7.6,COLS=Math.floor(W/cW),ROWS=Math.floor(H/cH),WORD="для тебя:";
-const LAYERS=[{k:5,len:44},{k:6,len:68},{k:7,len:92},{k:8,len:115},{k:10,len:135}];
-const sparks=Array.from({length:COLS*ROWS},()=>({vx:(Math.random()-.5)*45,vy:-15-Math.random()*45,ph:Math.random()*6.28}));
+const cv=document.getElementById('flower'),ctx=cv.getContext('2d'),W=400,H=400;cv.width=W;cv.height=H;
+const cW=5.2,cH=7.4,COLS=Math.floor(W/cW),ROWS=Math.floor(H/cH),WORD="для тебя:";
+const LAYERS=[{k:5,len:85},{k:5,len:112},{k:5,len:136}];
+const sparks=Array.from({length:COLS*ROWS},()=>({vx:(Math.random()-.5)*55,vy:-12-Math.random()*50,ph:Math.random()*6.28}));
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const mix=(a,b,t)=>a+(b-a)*t;
 let t0=Date.now();
-const zbuf=new Float32Array(COLS*ROWS),sbuf=new Float32Array(COLS*ROWS),cbuf=new Uint8Array(COLS*ROWS);
+const zbuf=new Float32Array(COLS*ROWS),sbuf=new Float32Array(COLS*ROWS),ebuf=new Float32Array(COLS*ROWS),cbuf=new Uint8Array(COLS*ROWS);
 setInterval(()=>{
   const t=((Date.now()-t0)/1000)%15;
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  let bloom=ease((t-.5)/4.3);
-  if(t>4.8&&t<10.6)bloom+=Math.sin((t-4.8)*1.4)*.025;
+  const bloom=ease((t-.7)/4.3);
   const dis=t>10.6?(t-10.6)/4.4:0;
-  zbuf.fill(Infinity);sbuf.fill(0);cbuf.fill(0);
-  const yaw=t*.45,pitch=.62+Math.sin(t*.6)*.05,cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
+  zbuf.fill(Infinity);sbuf.fill(0);ebuf.fill(0);cbuf.fill(0);
+  const yaw=t*.45,tiltX=.38,cY=Math.cos(yaw),sY=Math.sin(yaw),cX=Math.cos(tiltX),sX=Math.sin(tiltX);
   for(let l=0;l<LAYERS.length;l++){
     const k=LAYERS[l].k,len=LAYERS[l].len;
     for(let i=0;i<k;i++){
-      const phi=(6.28318*i)/k+l*.65,cPhi=Math.cos(phi),sPhi=Math.sin(phi);
-      for(let us=1;us<=24;us++){
-        const u=us/24,tilt=mix(.14,.34+l*.22,bloom),a=tilt+(.28+l*.08)*bloom*u*u;
-        const w=len*Math.pow(Math.sin(Math.PI*Math.pow(u,.85)),.72)*.58,sA=Math.sin(a),cA=Math.cos(a);
-        for(let vs=-14;vs<=14;vs++){
-          const v=vs/14,cup=(1-v*v)*14*(1-l*.12),rA=u*len*sA+cup*cA,zA=u*len*cA-cup*sA-l*7,lat=v*w;
+      const phi=(6.28318*i)/k+l*.62,cPhi=Math.cos(phi),sPhi=Math.sin(phi);
+      for(let us=1;us<=28;us++){
+        const u=us/28,tAng=mix(.06,.30+l*.21,bloom),a=tAng+(.35+l*.08)*bloom*u*u;
+        const w=len*Math.pow(Math.sin(Math.PI*u),.75)*.56,sA=Math.sin(a),cA=Math.cos(a);
+        for(let vs=-16;vs<=16;vs++){
+          const v=vs/16,fold=v*v*11*(1-l*.15),rA=u*len*sA-fold*cA,zA=u*len*cA+fold*sA-l*6,lat=v*w;
           const px=rA*cPhi-lat*sPhi,py=rA*sPhi+lat*cPhi,pz=zA;
-          const x1=px*cY-py*sY,y1=px*sY+py*cY,y2=y1*cP-pz*sP,z2=y1*sP+pz*cP;
-          const depth=340-z2;if(depth<=10)continue;
-          const sc=340/depth,col=Math.floor((W*.5+x1*sc)/cW),row=Math.floor((H*.52+y2*sc)/cH);
+          const x1=px*cY-py*sY,y1=px*sY+py*cY,y2=y1*cX-pz*sX,z2=y1*sX+pz*cX;
+          const depth=360-z2;if(depth<=10)continue;
+          const sc=360/depth,col=Math.floor((W*.5+x1*sc)/cW),row=Math.floor((H*.52+y2*sc)/cH);
           if(col>=0&&col<COLS&&row>=0&&row<ROWS){
             const idx=row*COLS+col;
             if(depth<zbuf[idx]){
               zbuf[idx]=depth;
-              const nx=sA*cPhi-v*.55*sPhi,ny=sA*sPhi+v*.55*cPhi,nz=cA,nl=Math.hypot(nx,ny,nz)||1;
-              const nx1=(nx*cY-ny*sY)/nl,ny2=((nx*sY+ny*cY)*cP-nz*sP)/nl,nz2=((nx*sY+ny*cY)*sP+nz*cP)/nl;
-              let sh=Math.min(1.15,.14+.78*Math.max(0,nx1*-.45+ny2*-.7+nz2*.55)+Math.pow(1-Math.abs(ny2),2)*.38);
-              if(u>.91||Math.abs(v)>.88)sh=Math.min(1.2,sh+.28);
-              sbuf[idx]=sh;cbuf[idx]=(l===0&&u<.35)?1:0;
+              const nx=sA*cPhi-v*.65*sPhi,ny=sA*sPhi+v*.65*cPhi,nz=cA,nl=Math.hypot(nx,ny,nz)||1;
+              const nx1=(nx*cY-ny*sY)/nl,ny2=((nx*sY+ny*cY)*cX-nz*sX)/nl,nz2=((nx*sY+ny*cY)*sX+nz*cX)/nl;
+              const diff=Math.max(0,nx1*-.45+ny2*-.7+nz2*.55),rim=Math.pow(1-Math.abs(ny2),2)*.35;
+              sbuf[idx]=.10+.78*diff+rim;
+              ebuf[idx]=Math.max(0,Math.max((u-.82)/.18,(Math.abs(v)-.80)/.20));
+              cbuf[idx]=(u<.15&&l===0)?1:0;
             }
           }
         }
       }
     }
   }
-  ctx.font='bold 7.5px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.shadowColor='rgba(255,25,65,0.85)';ctx.shadowBlur=7;
-  const fade=Math.min(1,t/.8);
+  ctx.font='bold 7.2px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='rgba(255,40,145,0.85)';ctx.shadowBlur=7;
+  const fade=Math.min(1,t/.7);
   for(let r=0;r<ROWS;r++){
     for(let c=0;c<COLS;c++){
       const idx=r*COLS+c;if(zbuf[idx]===Infinity)continue;
       let px=(c+.5)*cW,py=(r+.5)*cH,al=fade;
-      if(dis>0){const sp=sparks[idx],dt=Math.max(0,dis*1.4-(r/ROWS)*.35);px+=sp.vx*dt+Math.sin(t*3+sp.ph)*6*dt;py+=sp.vy*dt;al*=Math.max(0,1-dt*1.15);}
+      if(dis>0){const sp=sparks[idx],dt=Math.max(0,dis*1.45-(r/ROWS)*.35);px+=sp.vx*dt+Math.sin(t*3+sp.ph)*12*dt;py+=sp.vy*dt;al*=Math.max(0,1-dt*1.15);}
       if(al<=.02)continue;
-      const sh=sbuf[idx],ch=WORD[(c+r+3)%WORD.length];
-      if(cbuf[idx]===1)ctx.fillStyle=`rgba(255,195,175,${al})`;
-      else{const R=Math.min(255,Math.floor(65+195*sh)),G=Math.min(255,Math.floor(6+65*Math.pow(Math.max(0,sh-.35),1.8))),B=Math.min(255,Math.floor(18+85*Math.pow(Math.max(0,sh-.3),1.6)));ctx.fillStyle=`rgba(${R},${G},${B},${al})`;}
+      const sh=sbuf[idx],ed=ebuf[idx],ch=WORD[(c+r+3)%WORD.length];
+      if(cbuf[idx]===1)ctx.fillStyle=`rgba(215,245,110,${al})`;
+      else{const R=Math.min(255,Math.floor(45+210*Math.min(1,sh+ed*.45))),G=Math.min(255,Math.floor(8+75*Math.pow(sh,1.6)+175*ed)),B=Math.min(255,Math.floor(28+145*Math.min(1,sh+ed*.35)+75*ed));ctx.fillStyle=`rgba(${R},${G},${B},${al})`;}
       ctx.fillText(ch,px,py);
     }
   }
