@@ -3,135 +3,197 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>с новым годом!</title>
+<title>для тебя</title>
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:10px 12px 14px}
-canvas{width:100%;max-width:400px;height:475px;display:block}
-.terminal{width:100%;max-width:400px;background:#141416;border:1px solid #2a2a2e;border-radius:12px;overflow:hidden;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;z-index:2}
+body{background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:22px 16px 24px}
+.top-text{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:17px;color:#e8e8e8;letter-spacing:.5px;height:26px;display:flex;align-items:center;z-index:2}
+.cursor{display:inline-block;width:2px;height:18px;background:#fff;margin-left:3px;animation:blink .8s infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+canvas{width:100%;max-width:390px;height:410px;display:block}
+.bottom-wrap{width:100%;max-width:380px;height:135px;position:relative;display:flex;align-items:center;justify-content:center}
+.terminal{width:100%;background:#141416;border:1px solid #2a2a2e;border-radius:12px;overflow:hidden;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;transition:opacity .8s ease,transform .8s ease}
 .term-header{background:#1c1c1f;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #26262a}
 .dots{display:flex;gap:6px}.dot{width:9px;height:9px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
 .term-title{color:#8e8e93;font-size:11px}
-.term-body{padding:8px 12px;height:96px;overflow:hidden;color:#a9b7c6;line-height:1.4}
-.code-scroll{animation:scrollCode 15s linear infinite}
+.term-body{padding:10px 12px;height:104px;overflow:hidden;color:#a9b7c6;line-height:1.45}
+.code-scroll{animation:scrollCode 12s linear infinite}
 .kw{color:#cc7832}.fn{color:#ffc66d}.str{color:#6a8759}.num{color:#6897bb}
 @keyframes scrollCode{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.final-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.1s ease;pointer-events:none;font-size:17px;font-weight:700;line-height:1.45;color:#f5f5f7;text-shadow:0 0 18px rgba(255,255,255,.25)}
+.final-msg.show{opacity:1;transform:translateY(0)}
 </style>
 </head>
 <body>
-<canvas id="ny"></canvas>
-<div class="terminal">
-  <div class="term-header"><div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><div class="term-title">new_year.py — for_moska()</div><div style="width:32px"></div></div>
-  <div class="term-body"><div class="code-scroll" id="codeBlock"></div></div>
+<div class="top-text"><span id="typed"></span><span class="cursor"></span></div>
+<canvas id="sc"></canvas>
+<div class="bottom-wrap">
+  <div class="terminal" id="term">
+    <div class="term-header"><div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><div class="term-title">wish.ts</div><div style="width:32px"></div></div>
+    <div class="term-body"><div class="code-scroll" id="cb"></div></div>
+  </div>
+  <div class="final-msg" id="fmsg">с новым годом, моя любимая моська ❤️<br>обещаю, этот год будет нашим)</div>
 </div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#000000');Telegram.WebApp.setBackgroundColor('#000000');}
-const c='<div><span class="kw">def</span> <span class="fn">for_moska</span>(ctx, t):</div><div>&nbsp;&nbsp;title = glow_text(<span class="str">"С НОВЫМ ГОДОМ МОЯ ЛЮБИМАЯ МОСЬКА❤️"</span>)</div><div>&nbsp;&nbsp;tree = ascii_tree(tiers=<span class="num">6</span>, garland=True, trunk_attached=True)</div><div>&nbsp;&nbsp;gifts = ascii_gifts(left=<span class="num">2</span>, right=<span class="num">2</span>)</div><div>&nbsp;&nbsp;snow_ground = level_snow(y=<span class="num">434</span>)</div><div><span class="kw">def</span> <span class="fn">main</span>():</div><div>&nbsp;&nbsp;screen = Screen(title=<span class="str">"для моськи ❤️"</span>)</div><div>&nbsp;&nbsp;<span class="kw">while</span> screen.open:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;for_moska(screen, ease(now()))</div>';
-document.getElementById('codeBlock').innerHTML=c+c;
+const code='<div><span class="num">1</span> <span class="kw">const</span> words = <span class="str">"я тебя люблю"</span></div><div><span class="num">2</span> <span class="kw">const</span> heart = fill(words)</div><div><span class="num">3</span> <span class="kw">const</span> fir = grow(heart)</div><div><span class="num">4</span> <span class="kw">for</span> (<span class="kw">const</span> branch <span class="kw">of</span> fir) {</div><div><span class="num">5</span> &nbsp;&nbsp;<span class="kw">await</span> branch.unfold()</div><div><span class="num">6</span> }</div><div><span class="num">7</span> <span class="kw">const</span> light = fir.glow()</div><div><span class="num">8</span> light.spiralTo(fir.top)</div><div><span class="num">9</span> <span class="kw">await</span> heart.pause()</div><div><span class="num">10</span> heart.shine()</div><div><span class="num">11</span> <span class="kw">return</span> heart.wish()</div>';
+document.getElementById('cb').innerHTML=code+code;
 
-const cv=document.getElementById('ny'),ctx=cv.getContext('2d'),W=400,H=475;cv.width=W;cv.height=H;
-const WORD="с новым годом!",pts=[],bCols=['#ff2a6d','#ffd700','#00f5d4','#ff7b00','#d442ff'],fwCols=['#ff2a6d','#00f5d4','#ffd700','#ff7b00','#c77dff','#39ff14'];
-const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+const cv=document.getElementById('sc'),ctx=cv.getContext('2d'),W=400,H=410;cv.width=W;cv.height=H;
+const WORD="я тебя люблю",pts=[];
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 
-for(let i=0;i<10;i++){const a1=-1.5708+i*.6283,a2=-1.5708+(i+1)*.6283,r1=i%2===0?20:8,r2=(i+1)%2===0?20:8;for(let s=0;s<4;s++){const f=s/4;pts.push({x:200+(Math.cos(a1)*r1)*(1-f)+(Math.cos(a2)*r2)*f,y:98+(Math.sin(a1)*r1)*(1-f)+(Math.sin(a2)*r2)*f,t:'star',o:.88,ph:i+s});}}
-pts.push({x:200,y:98,t:'star',o:.9,ph:0});
-
-for(let y=385;y<=432;y+=5.5){for(let x=189;x<=211;x+=5.2)pts.push({x,y,t:'trunk',o:.06,ph:x*.2+y*.1});}
-
-for(let tier=0;tier<6;tier++){
-  const yS=116+tier*42,yE=yS+58,wT=7+tier*13,wB=38+tier*19,rows=11;
-  for(let r=0;r<rows;r++){
-    const f=r/(rows-1),y=yS+f*(yE-yS),hW=wT+f*(wB-wT),cols=Math.max(2,Math.floor((hW*2)/5.6));
-    for(let j=0;j<=cols;j++){
-      const v=(j/cols)*2-1,sc=f>.68?Math.sin(v*Math.PI*4)*4.5*(f-.68)/.32:0,x=200+v*hW,yy=y+sc,edge=Math.abs(v)>.8||f>.85,isOrn=(tier*13+r*7+j*11)%16===0&&Math.abs(v)<.84;
-      pts.push({x,y:yy,t:isOrn?'orn':(edge?'edge':'tree'),col:bCols[(tier+r+j)%5],o:.12+((408-yy)/295)*.74,ph:r*.4+j*.5+tier});
+// 1. Генерируем 3D-сердце из символов (остаётся макушкой ёлки)
+for(let y=-1.15;y<=1.25;y+=0.085){
+  for(let x=-1.25;x<=1.25;x+=0.075){
+    const a=x*x+y*y-1;
+    if(a*a*a-x*x*y*y*y<=0){
+      const z=Math.sqrt(Math.max(0,1-(x*x+y*y)*.65));
+      pts.push({
+        hx:200+x*76,hy:205-y*72,
+        tx:200+x*16,ty:56-y*15,
+        z,t:'heart',sh:.35+.65*z,ph:x*3+y*4
+      });
     }
   }
 }
-for(let i=0;i<88;i++){const u=i/87,y=122+u*280,maxR=12+u*126,ang=u*Math.PI*9.5;if(Math.sin(ang)>-.2)pts.push({x:200+Math.cos(ang)*maxR,y:y+Math.sin(ang)*6,t:'garland',col:bCols[i%5],o:.15+(1-u)*.72,ph:i*.4});}
 
-function addGift(gx,gy,gw,gh,bc,rc){
-  const cols=Math.round(gw/5.2),rows=Math.round(gh/5.6),mc=Math.floor(cols/2),mr=Math.floor(rows/2);
-  for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++){const rib=c===mc||c===mc-1||r===mr;pts.push({x:gx+c*(gw/cols),y:gy+r*(gh/rows),t:'gift',col:rib?rc:bc,g:rib,o:.05,ph:c*.3+r*.3});}
-  const cx=gx+gw/2-2.5,by=gy-5.5;[[-6,-2],[-3,0],[0,0],[3,0],[6,-2],[-4,2],[4,2]].forEach((d,i)=>pts.push({x:cx+d[0],y:by+d[1],t:'gift',col:rc,g:true,o:.07,ph:i}));
-}
-addGift(64,412,32,20,'#06d6a0','#ff2a6d');
-addGift(108,404,42,28,'#e63946','#ffd166');
-addGift(232,406,44,26,'#3a86ff','#ffbe0b');
-addGift(288,412,32,20,'#9b5de5','#00f5d4');
-
-// Ровный снежный покров строго под подарками и стволом (от y=436 до нижнего края экрана)
-const SNOW_TOP=436;
-for(let l=0;l<7;l++){
-  const by=SNOW_TOP+l*5.6;
-  for(let x=4;x<=396;x+=5.2){
-    pts.push({x,y:by,t:'ground',l,o:.02,ph:x*.05+l});
+// 2. Генерируем пышную объёмную 3D-ёлку из символов (6 ярусов с иголками и бликами)
+for(let tier=0;tier<6;tier++){
+  const y0=74+tier*46,y1=y0+66,r0=8+tier*15,r1=44+tier*23,rows=13;
+  for(let r=0;r<rows;r++){
+    const f=r/(rows-1),y=y0+f*(y1-y0),rad=r0+f*(r1-r0);
+    const cols=Math.max(3,Math.floor((rad*2)/5.2));
+    for(let c=0;c<=cols;c++){
+      const v=(c/cols)*2-1;
+      const wave=f>.65?Math.sin(v*Math.PI*4.5)*5*(f-.65)/.35:0;
+      const x=200+v*rad,yy=y+wave;
+      const z=Math.sqrt(Math.max(0,1-v*v));
+      const sparkle=(tier*11+r*7+c*13)%9===0;
+      pts.push({
+        hx:200+(Math.random()-.5)*24,hy:195+(Math.random()-.5)*24,
+        tx:x,ty:yy,
+        z,t:'fir',sh:.22+.78*z,sp:sparkle,order:((yy-70)/295),ph:r*.5+c*.4+tier
+      });
+    }
   }
 }
 
-// Снежинки падают сверху и мягко оседают ровно на линию сугроба (не проваливаясь за него)
-const snow=Array.from({length:115},(_,i)=>({x:Math.random()*W,y:Math.random()*(SNOW_TOP-10),s:.4+Math.random()*.75,p:Math.random()*6.28,sz:6+Math.random()*2.5,ch:WORD[i%WORD.length]}));
-
-const bursts=[];
-function spawnBurst(){
-  const side=Math.random()<.5?1:-1;
-  const fx=side<0?(24+Math.random()*115):(261+Math.random()*115);
-  const fy=78+Math.random()*155;
-  const c1=fwCols[Math.floor(Math.random()*6)],c2=fwCols[(fwCols.indexOf(c1)+2)%6],arr=[];
-  for(let i=0;i<36;i++){const a=i*.1745,sp=1.15+Math.random()*.7;arr.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:c1,ch:WORD[i%WORD.length],r:1});}
-  for(let i=0;i<18;i++){const a=i*.349+.17,sp=.55+Math.random()*.35;arr.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:c2,ch:WORD[(i+3)%WORD.length],r:2});}
-  bursts.push(arr);
+// 3. Траектория золотой спиральной гирлянды (снизу вверх до самого сердца)
+const spiral=[];
+for(let i=0;i<=180;i++){
+  const u=i/180;
+  const y=365-u*308;
+  const maxR=(1-u)*152+4;
+  const ang=u*Math.PI*7.2-.4;
+  if(Math.cos(ang)>-0.25){
+    spiral.push({x:200+Math.sin(ang)*maxR,y:y+Math.cos(ang)*8,u});
+  }
 }
-spawnBurst();setTimeout(spawnBurst,600);
+const sparks=[];
 
-let t0=performance.now(),lastFw=0;
+let t0=performance.now(),done=false;
+const typedEl=document.getElementById('typed'),termEl=document.getElementById('term'),fmsgEl=document.getElementById('fmsg');
+const titleStr="для тебя";
+
+cv.addEventListener('click',()=>{t0=performance.now();done=false;termEl.style.opacity='1';termEl.style.transform='translateY(0)';fmsgEl.classList.remove('show');sparks.length=0;});
+
 function loop(now){
   const t=(now-t0)/1000;
-  ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(0,0,W,H);
-  if(t-lastFw>1.15&&bursts.length<5){spawnBurst();lastFw=t;}
+  ctx.fillStyle='rgba(0,0,0,0.38)';ctx.fillRect(0,0,W,H);
+
+  // Печатаем "для тебя" сверху (0 -> 1.1 сек)
+  const chars=Math.min(titleStr.length,Math.floor(t/0.12));
+  if(typedEl.textContent.length!==chars)typedEl.textContent=titleStr.slice(0,chars);
+
+  // Таймлайн анимации как на видео:
+  // 0.3..1.6s: появляется большое сердце
+  // 2.2..3.8s: сердце поднимается наверх и превращается в ёлку
+  // 4.0..6.4s: золотая гирлянда обвивает ёлку снизу вверх
+  // 6.4..7.2s: вспышка на сердце + переход к финальной надписи
+  const heartIn=ease((t-.3)/1.2);
+  const morph=ease((t-2.2)/1.6);
+  const ribbonP=Math.max(0,Math.min(1,(t-4.0)/2.3));
+  const flash=t>6.3?Math.max(0,1-Math.abs(t-6.55)*3.2):0;
+
+  if(t>6.6&&!done){
+    done=true;
+    termEl.style.opacity='0';
+    termEl.style.transform='translateY(10px)';
+    setTimeout(()=>fmsgEl.classList.add('show'),350);
+  }
+
   ctx.textAlign='center';ctx.textBaseline='middle';
 
-  for(let b=bursts.length-1;b>=0;b--){
-    const arr=bursts[b];let alive=false;
-    for(let p of arr){p.x+=p.vx;p.y+=p.vy;p.vy+=.018;p.vx*=.982;p.vy*=.982;p.life-=.011;if(p.life>0){alive=true;ctx.globalAlpha=Math.max(0,Math.sin(Math.min(1,(1-p.life)*5)*1.5708)*p.life);ctx.shadowColor=p.c;ctx.shadowBlur=p.r===1?7:4;ctx.fillStyle=p.c;ctx.font=p.r===1?'bold 8px monospace':'bold 6.8px monospace';ctx.fillText(p.ch,p.x,p.y);}}
-    if(!alive)bursts.splice(b,1);
-  }
-  ctx.globalAlpha=1;ctx.shadowBlur=0;
-
-  for(let s of snow){
-    s.y+=s.s;s.x+=Math.sin(t*1.1+s.p)*.38;
-    if(s.y>=SNOW_TOP-2){s.y=-8;s.x=Math.random()*W;}
-    const fadeNearGround=s.y>SNOW_TOP-18?Math.max(0,(SNOW_TOP-2-s.y)/16):1;
-    ctx.fillStyle=`rgba(215,235,255,${(0.55*fadeNearGround).toFixed(2)})`;
-    ctx.font=`${s.sz.toFixed(1)}px monospace`;
-    ctx.fillText(s.ch,s.x,s.y);
-  }
-
-  const bAl=ease(t/1.1),pulse=.85+.15*Math.sin(t*2.4);
-  ctx.globalAlpha=bAl;
-  ctx.shadowColor='rgba(255,110,175,0.85)';ctx.shadowBlur=12*pulse;
-  ctx.fillStyle='#fff2f7';
-  ctx.font='800 21px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
-  ctx.fillText('С НОВЫМ ГОДОМ',200,24);
-  ctx.font='800 17.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
-  ctx.fillText('МОЯ ЛЮБИМАЯ МОСЬКА❤️',200,51);
-  ctx.globalAlpha=1;ctx.shadowBlur=0;
-
-  const build=ease(t/3.0);
+  // Отрисовка ёлки и сердца из букв
   for(let i=0;i<pts.length;i++){
-    const pt=pts[i],loc=Math.max(0,Math.min(1,(build*1.25-pt.o)*4));if(loc<=.01)continue;
-    const isT=pt.t==='tree'||pt.t==='edge'||pt.t==='orn'||pt.t==='garland'||pt.t==='star'||pt.t==='trunk';
-    const x=pt.x+(isT?Math.sin(t*1.2)*Math.max(0,(434-pt.y)/340)*1.3*build:0),y=pt.y+(1-loc)*3;
-    ctx.globalAlpha=loc;
-    if(pt.t==='star'){ctx.shadowColor='#ffd700';ctx.shadowBlur=12*(.8+.2*Math.sin(t*3.5+pt.ph));ctx.fillStyle='#ffe853';ctx.font='bold 8.5px monospace';}
-    else if(pt.t==='orn'||pt.t==='garland'){ctx.shadowColor=pt.col;ctx.shadowBlur=9*(.55+.45*Math.sin(t*4.5+pt.ph));ctx.fillStyle=pt.col;ctx.font=pt.t==='garland'?'bold 8.5px monospace':'bold 8px monospace';}
-    else if(pt.t==='gift'){ctx.shadowColor=pt.g?pt.col:'transparent';ctx.shadowBlur=pt.g?6:0;ctx.fillStyle=pt.col;ctx.font='bold 7.2px monospace';}
-    else if(pt.t==='trunk'){ctx.shadowBlur=0;ctx.fillStyle='#8b5a2b';ctx.font='bold 7.2px monospace';}
-    else if(pt.t==='ground'){ctx.shadowBlur=0;ctx.fillStyle=`rgba(215,238,255,${.85-pt.l*.08})`;ctx.font='bold 7.4px monospace';}
-    else{ctx.shadowBlur=0;ctx.fillStyle=`rgb(${pt.t==='edge'?45:18},${Math.floor((pt.t==='edge'?205:135)+25*Math.sin(t*1.8+pt.ph))},${pt.t==='edge'?95:60})`;ctx.font='bold 7.3px monospace';}
-    ctx.fillText(WORD[i%WORD.length],x,y);
+    const p=pts[i];
+    const ch=WORD[i%WORD.length];
+    if(p.t==='heart'){
+      if(heartIn<=.01)continue;
+      const sc=.65+.35*heartIn;
+      const cx=200+(p.hx-200)*sc,cy=205+(p.hy-205)*sc;
+      const x=cx+(p.tx-cx)*morph;
+      const y=cy+(p.ty-cy)*morph;
+      const pulse=t>6.3?1+Math.sin((t-6.3)*4)*.06:1;
+      const fx=200+(x-200)*pulse,fy=56+(y-56)*pulse;
+      const glow=1+flash*1.5;
+      ctx.globalAlpha=heartIn;
+      ctx.shadowColor=flash>.1?'#fff0b3':'rgba(255,35,85,0.8)';
+      ctx.shadowBlur=6+flash*14;
+      const r=Math.min(255,Math.floor((95+160*p.sh)*glow));
+      const g=Math.min(255,Math.floor((12+55*p.sh)+flash*180));
+      const b=Math.min(255,Math.floor((35+85*p.sh)+flash*140));
+      ctx.fillStyle=`rgb(${r},${g},${b})`;
+      ctx.font=morph>.5?'bold 6.2px monospace':'bold 8.2px monospace';
+      ctx.fillText(ch,fx,fy);
+    }else{
+      const loc=ease((morph*1.3-p.order*.45)*1.4);
+      if(loc<=.01)continue;
+      const x=p.hx+(p.tx-p.hx)*loc;
+      const y=p.hy+(p.ty-p.hy)*loc;
+      const tw=p.sp?(.65+.35*Math.sin(t*5+p.ph)):1;
+      ctx.globalAlpha=loc;
+      ctx.shadowColor=p.sp?'rgba(140,255,190,0.75)':'transparent';
+      ctx.shadowBlur=p.sp?6:0;
+      const r=Math.floor((15+95*Math.pow(p.sh,2.2))*tw);
+      const g=Math.floor((55+195*p.sh)*tw);
+      const b=Math.floor((35+125*Math.pow(p.sh,1.6))*tw);
+      ctx.fillStyle=`rgb(${r},${g},${b})`;
+      ctx.font='bold 7.2px monospace';
+      ctx.fillText(ch,x,y);
+    }
   }
+
+  // Золотая спиральная гирлянда + искры
+  if(ribbonP>0){
+    const maxIdx=Math.floor(ribbonP*(spiral.length-1));
+    ctx.shadowColor='#ffd54f';ctx.shadowBlur=12;
+    for(let k=0;k<=maxIdx;k++){
+      const sp=spiral[k];
+      const headDist=maxIdx-k;
+      const isHead=headDist<6;
+      ctx.globalAlpha=isHead?1:(.55+.35*Math.sin(t*4+k*.2));
+      ctx.fillStyle=isHead?'#fff9d6':'#ffd24c';
+      ctx.font=isHead?'bold 9.5px monospace':'bold 7.8px monospace';
+      ctx.fillText(isHead?'✦':WORD[k%WORD.length],sp.x,sp.y);
+    }
+    if(ribbonP<1&&maxIdx<spiral.length){
+      const head=spiral[maxIdx];
+      for(let s=0;s<3;s++)sparks.push({x:head.x,y:head.y,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8+.4,life:1});
+    }
+  }
+
+  // Осыпающиеся золотые искры от ленты
+  for(let i=sparks.length-1;i>=0;i--){
+    const sk=sparks[i];
+    sk.x+=sk.vx;sk.y+=sk.vy;sk.life-=.035;
+    if(sk.life<=0){sparks.splice(i,1);continue;}
+    ctx.globalAlpha=sk.life;ctx.shadowColor='#ffca28';ctx.shadowBlur=6;ctx.fillStyle='#ffe57f';
+    ctx.fillRect(sk.x,sk.y,2,2);
+  }
+
   ctx.globalAlpha=1;ctx.shadowBlur=0;
   requestAnimationFrame(loop);
 }
