@@ -42,165 +42,96 @@ document.getElementById('cb').innerHTML=code+code;
 
 const cv=document.getElementById('sc'),ctx=cv.getContext('2d'),W=400,H=390;cv.width=W;cv.height=H;
 const WORD="я тебя люблю",pts=[];
-const easeInOut=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-const easeOut=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+const easeIO=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const easeO=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
 
-// 1. Плотная 3D-матрица сердца (с объёмным световым бликом сверху-слева)
 const cW=4.8,cH=6.6;
-for(let row=0;row<58;row++){
-  for(let col=0;col<78;col++){
-    const sx=(col+.5)*cW,sy=(row+.5)*cH;
-    const nx=(sx-200)/78,ny=(195-sy)/74;
-    const eq=nx*nx+ny*ny-1;
-    if(eq*eq*eq-nx*nx*ny*ny*ny<=0){
-      const depth=Math.sqrt(Math.max(0,1-(nx*nx*0.75+ny*ny*0.75)));
-      const spec=Math.max(0,1-Math.hypot(nx+0.32,ny-0.35)*1.35);
-      pts.push({
-        hx:sx,hy:sy,
-        tx:200+nx*17,ty:50-ny*16,
-        sh:0.25+0.55*depth+0.35*spec,
-        t:'heart',
-        ch:WORD[(col+row)%WORD.length],
-        ph:nx*2.5+ny*3.2
-      });
-    }
+for(let r=0;r<58;r++)for(let c=0;c<78;c++){
+  const sx=(c+.5)*cW,sy=(r+.5)*cH,nx=(sx-200)/78,ny=(195-sy)/74,eq=nx*nx+ny*ny-1;
+  if(eq*eq*eq-nx*nx*ny*ny*ny<=0){
+    const d=Math.sqrt(Math.max(0,1-(nx*nx*.75+ny*ny*.75))),sp=Math.max(0,1-Math.hypot(nx+.32,ny-.35)*1.35);
+    pts.push({hx:sx,hy:sy,tx:200+nx*17,ty:50-ny*16,sh:.25+.55*d+.35*sp,t:'h',ch:WORD[(c+r)%WORD.length],ph:nx*2.5+ny*3.2});
   }
 }
 
-// 2. Детализированная 3D-ёлка из 7 пушистых ярусов на ровной текстовой сетке
-const TIERS=7;
-for(let tier=0;tier<TIERS;tier++){
-  const y0=66+tier*40,y1=y0+58;
-  const r0=6+tier*13,r1=38+tier*20;
+for(let tier=0;tier<7;tier++){
+  const y0=66+tier*40,y1=y0+58,r0=6+tier*13,r1=38+tier*20;
   for(let sy=y0;sy<=y1;sy+=5.8){
-    const f=(sy-y0)/(y1-y0);
-    const baseR=r0+f*(r1-r0);
-    for(let sx=200-baseR-6;sx<=200+baseR+6;sx+=4.6){
-      const v=(sx-200)/baseR;
-      if(Math.abs(v)>1.02)continue;
-      // Волнистые пушистые ветки по нижнему краю каждого яруса
-      const branchWave=f>.58?Math.sin(v*Math.PI*5)*5.5*Math.pow((f-.58)/.42,1.2):0;
-      const fy=sy+branchWave;
-      const z=Math.sqrt(Math.max(0,1-v*v*0.92));
-      // Тень под нависающим верхним ярусом для глубокого 3D-объёма
-      const underShadow=tier>0&&f<.22?(0.55+0.45*(f/.22)):1;
-      const isTwinkle=(Math.floor(sx*3)+Math.floor(sy*7)+tier*13)%17===0;
-      pts.push({
-        hx:200+(sx-200)*0.12,hy:185+(fy-185)*0.12,
-        tx:sx,ty:fy,
-        sh:(0.22+0.78*z)*underShadow,
-        tw:isTwinkle,
-        order:(fy-64)/295,
-        t:'fir',
-        ch:WORD[(Math.floor(sx/4.6)+Math.floor(fy/5.8))%WORD.length],
-        ph:sx*.05+fy*.04+tier
-      });
+    const f=(sy-y0)/(y1-y0),bR=r0+f*(r1-r0);
+    for(let sx=200-bR-6;sx<=200+bR+6;sx+=4.6){
+      const v=(sx-200)/bR;if(Math.abs(v)>1.02)continue;
+      const bw=f>.58?Math.sin(v*Math.PI*5)*5.5*Math.pow((f-.58)/.42,1.2):0,fy=sy+bw;
+      const z=Math.sqrt(Math.max(0,1-v*v*.92)),uSh=tier>0&&f<.22?(.55+.45*(f/.22)):1;
+      const tw=(Math.floor(sx*3)+Math.floor(sy*7)+tier*13)%17===0;
+      pts.push({hx:200+(sx-200)*.12,hy:185+(fy-185)*.12,tx:sx,ty:fy,sh:(.22+.78*z)*uSh,tw,o:(fy-64)/295,t:'f',ch:WORD[(Math.floor(sx/4.6)+Math.floor(fy/5.8))%WORD.length],ph:sx*.05+fy*.04+tier});
     }
   }
 }
 
-// 3. Золотая спиральная лента (плавно обвивает ёлку снизу вверх)
 const spiral=[];
 for(let i=0;i<=240;i++){
-  const u=i/240;
-  const y=354-u*302;
-  const maxR=(1-u)*156+4;
-  const ang=u*Math.PI*7.6-0.35;
-  const front=Math.cos(ang);
-  if(front>-0.18){
-    spiral.push({
-      x:200+Math.sin(ang)*maxR,
-      y:y+front*9,
-      front:Math.max(0,front),
-      u
-    });
-  }
+  const u=i/240,y=354-u*302,mR=(1-u)*156+4,a=u*Math.PI*7.6-.35,fr=Math.cos(a);
+  if(fr>-.18)spiral.push({x:200+Math.sin(a)*mR,y:y+fr*9,fr:Math.max(0,fr)});
 }
 const sparks=[];
 
 let t0=performance.now(),done=false;
-const typedEl=document.getElementById('typed'),termEl=document.getElementById('term'),fmsgEl=document.getElementById('fmsg');
-const titleStr="для тебя";
-
+const typedEl=document.getElementById('typed'),termEl=document.getElementById('term'),fmsgEl=document.getElementById('fmsg'),titleStr="для тебя";
 cv.addEventListener('click',()=>{t0=performance.now();done=false;termEl.style.opacity='1';termEl.style.transform='translateY(0)';fmsgEl.classList.remove('show');sparks.length=0;});
 
 function loop(now){
   const t=(now-t0)/1000;
   ctx.fillStyle='rgba(0,0,0,0.34)';ctx.fillRect(0,0,W,H);
-
-  // Плавная печать "для тебя"
-  const chars=Math.min(titleStr.length,Math.floor(t/0.13));
+  const chars=Math.min(titleStr.length,Math.floor(t/.13));
   if(typedEl.textContent.length!==chars)typedEl.textContent=titleStr.slice(0,chars);
 
-  // Плавные фазы анимации:
-  const heartIn=easeOut((t-0.3)/1.4);
-  const morph=easeInOut((t-2.4)/2.0);
-  const ribbonP=easeInOut((t-4.6)/2.8);
+  const hIn=easeO((t-.3)/1.4),morph=easeIO((t-2.4)/2.0),rib=easeIO((t-4.6)/2.8);
   const flash=t>7.3?Math.max(0,1-Math.abs(t-7.65)*2.6):0;
-
-  if(t>7.6&&!done){
-    done=true;
-    termEl.style.opacity='0';
-    termEl.style.transform='translateY(12px)';
-    setTimeout(()=>fmsgEl.classList.add('show'),450);
-  }
+  if(t>7.6&&!done){done=true;termEl.style.opacity='0';termEl.style.transform='translateY(12px)';setTimeout(()=>fmsgEl.classList.add('show'),450);}
 
   ctx.textAlign='center';ctx.textBaseline='middle';
+  const br=morph>=1?Math.sin((t-4.4)*1.3)*.012:0;
 
-  // Мягкое живое дыхание всей композиции после сборки
-  const breathe=morph>=1?Math.sin((t-4.4)*1.3)*0.012:0;
-
-  // Отрисовка 3D-ёлки и сердца
   for(let i=0;i<pts.length;i++){
     const p=pts[i];
-    if(p.t==='heart'){
-      if(heartIn<=0.01)continue;
-      const sc=0.6+0.4*heartIn;
-      const cx=200+(p.hx-200)*sc,cy=195+(p.hy-195)*sc;
-      const x=cx+(p.tx-cx)*morph;
-      const y=cy+(p.ty-cy)*morph;
-      const pulse=t>7.3?(1+Math.sin((t-7.3)*3.5)*0.055+flash*0.18):1;
-      const fx=200+(x-200)*pulse,fy=50+(y-50)*pulse;
-      ctx.globalAlpha=heartIn;
-      ctx.shadowColor=flash>0.05?'#fff3c4':'rgba(255,35,90,0.85)';
-      ctx.shadowBlur=6+flash*16;
-      const r=Math.min(255,Math.floor(110+145*p.sh+flash*90));
-      const g=Math.min(255,Math.floor(15+65*Math.pow(p.sh,1.6)+flash*195));
-      const b=Math.min(255,Math.floor(45+105*Math.pow(p.sh,1.4)+flash*160));
-      ctx.fillStyle=`rgb(${r},${g},${b})`;
-      ctx.font=morph>0.5?'bold 5.6px monospace':'bold 7.6px monospace';
-      ctx.fillText(p.ch,fx,fy);
+    if(p.t==='h'){
+      if(hIn<=.01)continue;
+      const sc=.6+.4*hIn,cx=200+(p.hx-200)*sc,cy=195+(p.hy-195)*sc;
+      const x=cx+(p.tx-cx)*morph,y=cy+(p.ty-cy)*morph;
+      const pu=t>7.3?(1+Math.sin((t-7.3)*3.5)*.055+flash*.18):1;
+      ctx.globalAlpha=hIn;ctx.shadowColor=flash>.05?'#fff3c4':'rgba(255,35,90,0.85)';ctx.shadowBlur=6+flash*16;
+      ctx.fillStyle=`rgb(${Math.min(255,Math.floor(110+145*p.sh+flash*90))},${Math.min(255,Math.floor(15+65*Math.pow(p.sh,1.6)+flash*195))},${Math.min(255,Math.floor(45+105*Math.pow(p.sh,1.4)+flash*160))})`;
+      ctx.font=morph>.5?'bold 5.6px monospace':'bold 7.6px monospace';
+      ctx.fillText(p.ch,200+(x-200)*pu,50+(y-50)*pu);
     }else{
-      const loc=easeOut((morph*1.35-p.order*0.42)*1.35);
-      if(loc<=0.01)continue;
-      const x=200+(p.hx+(p.tx-p.hx)*loc-200)*(1+breathe);
-      const y=p.hy+(p.ty-p.hy)*loc;
-      const tw=p.tw?(0.6+0.4*Math.sin(t*4.2+p.ph)):1;
-      ctx.globalAlpha=loc;
-      ctx.shadowColor=p.tw?'rgba(150,255,195,0.8)':'transparent';
-      ctx.shadowBlur=p.tw?6:0;
-      const r=Math.floor((12+105*Math.pow(p.sh,2.1))*tw);
-      const g=Math.floor((48+205*p.sh)*tw);
-      const b=Math.floor((30+135*Math.pow(p.sh,1.5))*tw);
-      ctx.fillStyle=`rgb(${r},${g},${b})`;
-      ctx.font='bold 6.8px monospace';
-      ctx.fillText(p.ch,x,y);
+      const loc=easeO((morph*1.35-p.o*.42)*1.35);if(loc<=.01)continue;
+      const x=200+(p.hx+(p.tx-p.hx)*loc-200)*(1+br),y=p.hy+(p.ty-p.hy)*loc;
+      const tw=p.tw?(.6+.4*Math.sin(t*4.2+p.ph)):1;
+      ctx.globalAlpha=loc;ctx.shadowColor=p.tw?'rgba(150,255,195,0.8)':'transparent';ctx.shadowBlur=p.tw?6:0;
+      ctx.fillStyle=`rgb(${Math.floor((12+105*Math.pow(p.sh,2.1))*tw)},${Math.floor((48+205*p.sh)*tw)},${Math.floor((30+135*Math.pow(p.sh,1.5))*tw)})`;
+      ctx.font='bold 6.8px monospace';ctx.fillText(p.ch,x,y);
     }
   }
 
-  // Золотая спиральная гирлянда + мягкий шлейф искр
-  if(ribbonP>0){
-    const maxIdx=Math.floor(ribbonP*(spiral.length-1));
-    ctx.shadowColor='#ffd54f';ctx.shadowBlur=12;
-    for(let k=0;k<=maxIdx;k++){
-      const sp=spiral[k];
-      const headDist=maxIdx-k;
-      const isHead=headDist<8;
-      const wave=0.65+0.35*Math.sin(t*3.8-k*0.18);
-      ctx.globalAlpha=(isHead?1:wave)*(0.45+0.55*sp.front);
-      ctx.fillStyle=isHead?'#fffbe0':'#ffd24c';
-      ctx.font=isHead?'bold 9px monospace':'bold 7.4px monospace';
-      ctx.fillText(isHead?'✦':WORD[k%WORD.length],sp.x,sp.y);
+  if(rib>0){
+    const mI=Math.floor(rib*(spiral.length-1));ctx.shadowColor='#ffd54f';ctx.shadowBlur=12;
+    for(let k=0;k<=mI;k++){
+      const sp=spiral[k],isH=(mI-k)<8,wv=.65+.35*Math.sin(t*3.8-k*.18);
+      ctx.globalAlpha=(isH?1:wv)*(.45+.55*sp.fr);ctx.fillStyle=isH?'#fffbe0':'#ffd24c';
+      ctx.font=isH?'bold 9px monospace':'bold 7.4px monospace';ctx.fillText(isH?'✦':WORD[k%WORD.length],sp.x,sp.y);
     }
-    if(ribbonP<0.99&&maxIdx<spiral.length){
-      
+    if(rib<.99&&mI<spiral.length){const hd=spiral[mI];for(let s=0;s<3;s++)sparks.push({x:hd.x,y:hd.y,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.2+.35,life:1,sz:1.5+Math.random()*1.2});}
+  }
+
+  if(flash>.02){ctx.globalAlpha=flash;ctx.shadowColor='#fff8d6';ctx.shadowBlur=22;ctx.fillStyle='#ffffff';ctx.font=`bold ${Math.round(22+flash*10)}px sans-serif`;ctx.fillText('✦',200,50);}
+  for(let i=sparks.length-1;i>=0;i--){
+    const sk=sparks[i];sk.x+=sk.vx;sk.y+=sk.vy;sk.vx*=.98;sk.life-=.024;
+    if(sk.life<=0){sparks.splice(i,1);continue;}
+    ctx.globalAlpha=sk.life;ctx.shadowColor='#ffca28';ctx.shadowBlur=6;ctx.fillStyle='#ffe57f';ctx.beginPath();ctx.arc(sk.x,sk.y,sk.sz*.6,0,6.28);ctx.fill();
+  }
+  ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
